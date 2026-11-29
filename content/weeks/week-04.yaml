@@ -1,0 +1,17 @@
+week: 4
+phase: 1
+title: Classes and Methods
+chapters: ["Ch 6 Introducing Classes", "Ch 7 A Closer Look at Methods & Classes"]
+concepts:
+  - { id: constructors, title: Constructors }
+  - { id: this-keyword, title: "`this`" }
+  - { id: overloading, title: Method overloading }
+  - { id: static, title: "`static`" }
+  - { id: access-control, title: Access control }
+  - { id: nested-inner-classes, title: Nested and inner classes }
+  - { id: varargs, title: Varargs }
+  - { id: recursion-basics, title: Recursion }
+exercises:
+  - { id: w04-bank-account, title: "`BankAccount` class" }
+  - { id: w04-array-stack, title: "`Stack` backed by an array" }
+  - { id: w04-recursive-math, title: "Recursive factorial, fib and power" }

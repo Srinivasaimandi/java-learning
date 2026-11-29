@@ -1,0 +1,7 @@
+id: 2
+title: Core DSA I, Linear Structures
+weeks: [9, 13]
+goal: Each week pairs a Java topic with a DSA topic. Build linear structures yourself and solve problems with them.
+checkpoint:
+  title: Text editor engine
+  description: Undo/redo with two stacks and a cursor backed by a doubly linked list.

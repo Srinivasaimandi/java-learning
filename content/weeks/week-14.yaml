@@ -1,0 +1,21 @@
+week: 14
+phase: 3
+title: The Collections Framework and Hashing
+chapters: ["Ch 20 java.util Part 1: The Collections Framework"]
+concepts:
+  - { id: collections-hierarchy, title: "`List`/`Set`/`Map`/`Queue`/`Deque` hierarchy" }
+  - { id: arraylist-vs-linkedlist, title: "`ArrayList` vs `LinkedList`" }
+  - { id: hashmap-internals, title: "`HashMap` internals (buckets, load factor, treeification)" }
+  - { id: treemap, title: "`TreeMap`" }
+  - { id: priorityqueue, title: "`PriorityQueue`" }
+  - { id: collections-arrays-utils, title: "`Collections` and `Arrays` utilities" }
+  - { id: fail-fast-iterators, title: Fail-fast iterators }
+exercises:
+  - { id: w14-lru-linkedhashmap, title: "Rebuild the LRU cache using `LinkedHashMap` (`removeEldestEntry`)" }
+  - { id: w14-hashmap, title: "Implement your own `HashMap<K,V>` (separate chaining, then open addressing)", kind: implement }
+problems:
+  - { id: two-sum, title: Two Sum }
+  - { id: subarray-sum-k, title: Subarray Sum Equals K }
+  - { id: longest-consecutive, title: Longest Consecutive Sequence }
+  - { id: top-k-frequent, title: Top K Frequent Elements }
+  - { id: isomorphic-strings, title: Isomorphic Strings }

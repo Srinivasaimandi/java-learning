@@ -1,0 +1,13 @@
+week: 8
+phase: 1
+title: Generics
+chapters: ["Ch 14 Generics"]
+concepts:
+  - { id: generic-classes-methods, title: Generic classes and methods }
+  - { id: bounded-types, title: Bounded types }
+  - { id: wildcards, title: "Wildcards (`? extends` / `? super`)" }
+  - { id: type-erasure, title: Type erasure }
+exercises:
+  - { id: w08-pair, title: "Generic `Pair<K,V>`" }
+  - { id: w08-box, title: "Generic `Box<T extends Comparable<T>>`" }
+  - { id: w08-max, title: "A `max(List<? extends T>)` method" }

@@ -1,0 +1,13 @@
+week: 16
+phase: 3
+title: Records, Sealed Classes and Modern Features
+chapters: ["Ch 17 Switch Expressions, Records & Recent Features", "Ch 13 I/O & try-with-resources", "Ch 21 java.util Part 2"]
+concepts:
+  - { id: records, title: Records }
+  - { id: sealed-classes, title: Sealed classes }
+  - { id: pattern-matching, title: "Pattern matching for `instanceof` and `switch`" }
+  - { id: record-patterns, title: Record patterns }
+  - { id: text-blocks, title: Text blocks }
+  - { id: try-with-resources, title: try-with-resources }
+exercises:
+  - { id: w16-expr-tree, title: "Model an expression tree with `sealed interface Expr permits Num, Add, Mul` and evaluate it with a pattern-matching switch" }

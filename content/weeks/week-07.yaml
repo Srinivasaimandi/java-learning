@@ -1,0 +1,14 @@
+week: 7
+phase: 1
+title: Exceptions, Enums, Autoboxing and Annotations
+chapters: ["Ch 10 Exception Handling", "Ch 12 Enumerations, Autoboxing, Annotations"]
+concepts:
+  - { id: checked-unchecked, title: Checked vs unchecked exceptions }
+  - { id: custom-exceptions, title: Custom exceptions }
+  - { id: try-catch-finally, title: "try/catch/finally and multi-catch" }
+  - { id: enums, title: Enums with fields and methods }
+  - { id: wrapper-caching, title: Wrapper caching pitfalls }
+exercises:
+  - { id: w07-insufficient-funds, title: "Custom `InsufficientFundsException`" }
+  - { id: w07-traffic-light, title: "A `TrafficLight` enum state machine" }
+  - { id: w07-integer-cache, title: "Explain why `Integer a=1000,b=1000; a==b` is false" }

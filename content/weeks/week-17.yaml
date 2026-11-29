@@ -1,0 +1,20 @@
+week: 17
+phase: 4
+title: Trees and Binary Search Trees
+chapters: []
+concepts:
+  - { id: bst, title: Binary search trees }
+  - { id: tree-traversals, title: "Pre/in/post-order traversal (recursive and iterative)" }
+  - { id: level-order, title: Level-order traversal }
+exercises:
+  - { id: w17-bst, title: "Implement a BST: insert, delete (all 3 cases), search, min/max and all traversals", kind: implement }
+problems:
+  - { id: max-depth, title: Max Depth }
+  - { id: same-tree, title: Same Tree }
+  - { id: invert-tree, title: Invert Tree }
+  - { id: validate-bst, title: Validate BST }
+  - { id: lca, title: Lowest Common Ancestor }
+  - { id: level-order-traversal, title: Level Order Traversal }
+  - { id: serialize-tree, title: Serialize/Deserialize Tree }
+  - { id: kth-smallest-bst, title: Kth Smallest in BST }
+  - { id: tree-diameter, title: Diameter of a Tree }

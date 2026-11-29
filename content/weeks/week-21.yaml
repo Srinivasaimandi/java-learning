@@ -1,0 +1,12 @@
+week: 21
+phase: 4
+title: "Graphs II: Shortest Paths and MSTs"
+chapters: ["Ch 22 java.io", "Ch 23 NIO (for the checkpoint)"]
+concepts:
+  - { id: dijkstra, title: "Dijkstra (with a `PriorityQueue`)" }
+  - { id: bellman-ford, title: Bellman-Ford }
+  - { id: floyd-warshall, title: Floyd-Warshall }
+  - { id: mst, title: "MST with Prim's and Kruskal's (reusing your DSU)" }
+problems:
+  - { id: network-delay-time, title: Network Delay Time }
+  - { id: cheapest-flights-k-stops, title: Cheapest Flights Within K Stops }

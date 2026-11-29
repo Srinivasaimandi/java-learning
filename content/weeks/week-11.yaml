@@ -1,0 +1,18 @@
+week: 11
+phase: 2
+title: Linked Lists
+chapters: []
+concepts:
+  - { id: singly-linked-list, title: Singly linked lists }
+  - { id: doubly-linked-list, title: Doubly linked lists }
+  - { id: circular-linked-list, title: Circular linked lists }
+  - { id: iterable-iterator, title: "`Iterable<T>` and `Iterator`" }
+exercises:
+  - { id: w11-linked-lists, title: "Implement singly, doubly and circular linked lists, each `Iterable<T>`", kind: implement }
+problems:
+  - { id: reverse-linked-list, title: Reverse a list (iteratively and recursively) }
+  - { id: linked-list-cycle, title: Detect a cycle (Floyd) }
+  - { id: merge-two-sorted-lists, title: Merge two sorted lists }
+  - { id: middle-of-list, title: Find the middle node }
+  - { id: remove-nth-from-end, title: Remove the Nth node from the end }
+  - { id: lru-cache, title: "LRU cache (doubly linked list plus a map, revisited in Week 14)" }

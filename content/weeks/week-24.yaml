@@ -1,0 +1,25 @@
+week: 24
+phase: 5
+title: Dynamic Programming
+chapters: []
+notes: "Method: recursion, then memoization (top-down), then tabulation (bottom-up), then space optimization. Always write out the state, the transition and the base case."
+concepts:
+  - { id: memoization, title: Memoization (top-down) }
+  - { id: tabulation, title: Tabulation (bottom-up) }
+  - { id: dp-space-optimization, title: Space optimization }
+  - { id: dp-state-transition, title: "State, transition and base case" }
+problems:
+  - { id: climbing-stairs, title: Climbing Stairs }
+  - { id: house-robber, title: House Robber }
+  - { id: coin-change, title: Coin Change }
+  - { id: lis, title: "Longest Increasing Subsequence (O(n log n) version too)" }
+  - { id: word-break, title: Word Break }
+  - { id: unique-paths, title: Unique Paths }
+  - { id: lcs, title: Longest Common Subsequence }
+  - { id: edit-distance, title: Edit Distance }
+  - { id: knapsack-01, title: 0/1 Knapsack }
+  - { id: partition-equal-subset, title: Partition Equal Subset Sum }
+  - { id: longest-palindromic-substring, title: Longest Palindromic Substring }
+  - { id: burst-balloons, title: Burst Balloons (interval DP), stretch: true }
+  - { id: tsp-bitmask, title: TSP on small inputs (bitmask DP), stretch: true }
+  - { id: dp-on-trees, title: DP on trees, stretch: true }

@@ -1,0 +1,11 @@
+week: 26
+phase: 6
+title: Modules, Networking, Regex and Capstone
+chapters: ["Ch 16 Modules", "Ch 24 Networking", "Ch 31 Regular Expressions"]
+concepts:
+  - { id: modules, title: Modules }
+  - { id: networking, title: Networking }
+  - { id: regex, title: Regular expressions }
+exercises:
+  - { id: w26-capstone, title: Build the capstone (see Phase 6) }
+  - { id: w26-weak-spots, title: Review your weak spots }

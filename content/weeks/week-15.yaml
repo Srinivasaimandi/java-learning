@@ -1,0 +1,13 @@
+week: 15
+phase: 3
+title: Lambdas and Streams
+chapters: ["Ch 15 Lambda Expressions", "Ch 30 The Stream API"]
+concepts:
+  - { id: functional-interfaces, title: Functional interfaces }
+  - { id: method-references, title: Method references }
+  - { id: optional, title: "`Optional`" }
+  - { id: map-filter-reduce, title: "`map`/`filter`/`reduce`" }
+  - { id: grouping-by, title: "`Collectors.groupingBy`" }
+  - { id: parallel-streams, title: Parallel streams and their pitfalls }
+exercises:
+  - { id: w15-streams-rewrite, title: "Rewrite five earlier loop-based solutions as streams, and compare readability and speed" }

@@ -1,0 +1,16 @@
+week: 10
+phase: 2
+title: Strings
+chapters: ["Ch 18 String Handling", "Ch 19 Exploring java.lang (`StringBuilder`, `Character`, `Math`)"]
+concepts:
+  - { id: string-immutability, title: Immutability }
+  - { id: string-pool, title: The string pool }
+  - { id: string-concat-loop, title: "Why `+` in a loop is O(n²)" }
+  - { id: stringbuilder, title: "`StringBuilder`" }
+problems:
+  - { id: valid-anagram, title: Valid Anagram }
+  - { id: valid-palindrome, title: Valid Palindrome }
+  - { id: longest-common-prefix, title: Longest Common Prefix }
+  - { id: string-compression, title: String Compression }
+  - { id: group-anagrams, title: Group Anagrams }
+  - { id: kmp, title: KMP pattern matching, stretch: true }

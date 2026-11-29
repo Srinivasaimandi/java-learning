@@ -1,0 +1,14 @@
+week: 3
+phase: 0
+title: Control Statements
+chapters: ["Ch 5 Control Statements"]
+concepts:
+  - { id: if-switch, title: "`if` and `switch`" }
+  - { id: loops, title: Loops }
+  - { id: labeled-break-continue, title: "Labeled `break` and `continue`" }
+exercises:
+  - { id: w03-fizzbuzz, title: FizzBuzz }
+  - { id: w03-prime-sieve, title: Prime sieve }
+  - { id: w03-patterns, title: "Print patterns (pyramid, Pascal's triangle)" }
+  - { id: w03-digit-sum, title: Digit sum }
+  - { id: w03-palindrome-number, title: Palindrome number }

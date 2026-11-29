@@ -1,0 +1,10 @@
+week: 6
+phase: 1
+title: Packages and Interfaces
+chapters: ["Ch 9 Packages & Interfaces"]
+concepts:
+  - { id: interface-methods, title: "Default, static and private interface methods" }
+  - { id: packages, title: Packages }
+exercises:
+  - { id: w06-student-comparators, title: "`Comparable` and `Comparator` on a `Student` class" }
+  - { id: w06-payment-method, title: "A plugin-style `PaymentMethod` interface" }

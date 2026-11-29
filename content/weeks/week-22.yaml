@@ -1,0 +1,18 @@
+week: 22
+phase: 5
+title: Sorting and Searching
+chapters: []
+concepts:
+  - { id: sorting-algorithms, title: "Bubble, selection, insertion, merge, quick (Lomuto/Hoare, random pivot), heap, counting and radix sort" }
+  - { id: sort-stability, title: Stability }
+  - { id: arrays-sort-internals, title: "Why `Arrays.sort` uses Dual-Pivot Quicksort for primitives but TimSort for objects" }
+  - { id: binary-search-patterns, title: "Binary search: exact match, lower/upper bound, rotated arrays, \"search on the answer\"" }
+exercises:
+  - { id: w22-sorts, title: "Implement and compare all the sorting algorithms above", kind: implement }
+problems:
+  - { id: search-rotated, title: Search in Rotated Sorted Array }
+  - { id: find-peak, title: Find Peak Element }
+  - { id: koko-bananas, title: Koko Eating Bananas }
+  - { id: median-two-sorted, title: Median of Two Sorted Arrays }
+  - { id: merge-intervals, title: Merge Intervals }
+  - { id: sort-colors, title: Sort Colors (Dutch national flag) }

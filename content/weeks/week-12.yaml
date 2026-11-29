@@ -1,0 +1,19 @@
+week: 12
+phase: 2
+title: Stacks and Queues
+chapters: []
+concepts:
+  - { id: stack, title: Stack }
+  - { id: queue-circular, title: Queue (circular array) }
+  - { id: deque, title: Deque }
+  - { id: monotonic-stack, title: Monotonic stack and deque }
+exercises:
+  - { id: w12-stacks-queues, title: "Implement a stack (array and linked), a circular-array queue and a deque", kind: implement }
+problems:
+  - { id: valid-parentheses, title: Valid Parentheses }
+  - { id: min-stack, title: Min Stack }
+  - { id: eval-rpn, title: Evaluate Reverse Polish Notation }
+  - { id: next-greater-element, title: Next Greater Element (monotonic stack) }
+  - { id: daily-temperatures, title: Daily Temperatures }
+  - { id: queue-two-stacks, title: A queue built from two stacks }
+  - { id: sliding-window-max, title: Sliding Window Maximum (monotonic deque) }

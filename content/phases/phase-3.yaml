@@ -1,0 +1,4 @@
+id: 3
+title: The Java Library in Depth
+weeks: [14, 16]
+goal: Know the Collections Framework, lambdas, streams and modern language features well enough to choose the right tool.

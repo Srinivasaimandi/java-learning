@@ -1,0 +1,7 @@
+id: 1
+title: Object-Oriented Java
+weeks: [4, 8]
+goal: Think in classes, interfaces and contracts.
+checkpoint:
+  title: Library Management System
+  description: "Books, members and loans with an interface-driven design, custom exceptions and enums. No collections yet: use your own generic `DynamicArray<T>`."

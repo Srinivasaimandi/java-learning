@@ -1,0 +1,55 @@
+title: A Java Learning Plan, from Basics to DSA
+reference: "Java: The Complete Reference, 13th Ed. (Herbert Schildt, covers Java SE 21)"
+pace: About 10–12 hours a week for 26 weeks. If you have more time each week, you can compress it.
+setup:
+  - JDK 21 (Temurin)
+  - IntelliJ IDEA Community or VS Code with the Java Extension Pack
+  - "`jshell` for quick experiments (Appendix B of the book)"
+chapterNote: Chapter numbers follow the 13th edition's layout. If your printing numbers them differently, use the chapter titles.
+
+weeklyRoutine:
+  - activity: Read
+    share: 25
+    description: The assigned Schildt chapters. Type out every example; don't copy-paste.
+  - activity: Drill
+    share: 35
+    description: Small exercises on that week's concept, in `jshell` or small files.
+  - activity: DSA
+    share: 30
+    description: "Starting in Phase 2: implement the structure yourself, then solve problems with it."
+  - activity: Review
+    share: 10
+    description: Re-solve one old problem from memory and write a 5-line summary of the week.
+rule: Implement each data structure yourself before you use the `java.util` version.
+
+problemTargets:
+  - phases: "2"
+    easy: 15/wk
+    medium: 3/wk
+    hard: "0"
+    platform: LeetCode / HackerRank
+  - phases: "3–4"
+    easy: 5/wk
+    medium: 8/wk
+    hard: 1/wk
+    platform: LeetCode (NeetCode 150 list is a good spine)
+  - phases: "5–6"
+    easy: 2/wk
+    medium: 8/wk
+    hard: 2/wk
+    platform: LeetCode + timed contests
+problemGoal: By the end, about 250–300 problems, roughly half of them mediums.
+
+tutoring:
+  - title: Explain
+    description: The concept, tied to the matching Schildt section.
+  - title: Give exercises
+    description: Graded from easy to hard, without solutions.
+  - title: Review code
+    description: For correctness, complexity, Java idioms and edge cases.
+  - title: Quiz
+    description: "\"Predict the output\" questions on tricky semantics (autoboxing, `String` equality, overloading vs overriding, generics erasure, `finally` with `return`)."
+  - title: Draw TypeScript parallels
+    description: Interfaces vs structural typing, generics, and `Comparator` vs sort callbacks, so the JS/TS side reinforces the Java side.
+
+skip: AWT and Swing (Parts III–IV), Images, Java Beans and Servlets are legacy for most career paths. Learn Spring Boot instead when you're ready for backend work.

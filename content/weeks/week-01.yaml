@@ -1,0 +1,11 @@
+week: 1
+phase: 0
+title: Getting Started
+chapters: ["Ch 1 History & Evolution", "Ch 2 Overview", "App. B JShell", "App. C single-file launch"]
+concepts:
+  - { id: jvm-jre-jdk, title: "JVM, JRE and JDK" }
+  - { id: bytecode, title: Bytecode }
+  - { id: main-method, title: "The `main` method" }
+  - { id: javac-java, title: "`javac` and `java`" }
+exercises:
+  - { id: w01-hello-three-ways, title: "Hello World three ways (javac, single-file `java X.java`, jshell)" }

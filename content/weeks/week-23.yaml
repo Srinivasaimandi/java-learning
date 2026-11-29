@@ -1,0 +1,17 @@
+week: 23
+phase: 5
+title: Greedy and Divide & Conquer
+chapters: []
+concepts:
+  - { id: greedy, title: Greedy algorithms }
+  - { id: master-theorem, title: "Merge sort's recurrence and the Master theorem" }
+  - { id: divide-conquer, title: Divide & conquer }
+problems:
+  - { id: activity-selection, title: Activity selection }
+  - { id: jump-game, title: Jump Game I/II }
+  - { id: gas-station, title: Gas Station }
+  - { id: huffman-coding, title: "Huffman coding (with a `PriorityQueue`)" }
+  - { id: non-overlapping-intervals, title: Non-overlapping Intervals }
+  - { id: count-inversions, title: Counting inversions }
+  - { id: quickselect, title: Quickselect }
+  - { id: fast-exponentiation, title: Fast exponentiation }

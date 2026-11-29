@@ -1,0 +1,14 @@
+week: 5
+phase: 1
+title: Inheritance
+chapters: ["Ch 8 Inheritance"]
+concepts:
+  - { id: super, title: "`super`" }
+  - { id: overriding, title: Method overriding }
+  - { id: dynamic-dispatch, title: Dynamic method dispatch }
+  - { id: abstract-classes, title: Abstract classes }
+  - { id: final, title: "`final`" }
+  - { id: object-methods, title: "`Object` methods" }
+exercises:
+  - { id: w05-shape-hierarchy, title: "Shape hierarchy with `area()`" }
+  - { id: w05-equals-hashcode, title: "Override `equals`/`hashCode`/`toString` correctly" }

@@ -1,0 +1,16 @@
+week: 25
+phase: 6
+title: Concurrency
+chapters: ["Ch 11 Multithreaded Programming", "Ch 29 The Concurrency Utilities"]
+concepts:
+  - { id: thread-runnable, title: "`Thread` and `Runnable`" }
+  - { id: synchronized, title: "`synchronized`, `wait`/`notify`" }
+  - { id: executor-service, title: "`ExecutorService`" }
+  - { id: futures, title: "`Future` and `CompletableFuture`" }
+  - { id: concurrent-collections, title: "`ConcurrentHashMap`" }
+  - { id: sync-utilities, title: "`CountDownLatch` and `ReentrantLock`" }
+  - { id: virtual-threads, title: Virtual threads (Java 21) }
+exercises:
+  - { id: w25-producer-consumer, title: "Producer-consumer with a `BlockingQueue`" }
+  - { id: w25-bounded-buffer, title: A thread-safe bounded buffer }
+  - { id: w25-parallel-merge-sort, title: "Parallel merge sort with `ForkJoinPool`" }

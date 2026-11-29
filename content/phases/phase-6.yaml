@@ -1,0 +1,10 @@
+id: 6
+title: Concurrency, Modern Java and Capstone
+weeks: [25, 26]
+goal: Write correct concurrent code and finish a capstone that ties everything together.
+checkpoint:
+  title: Capstone (pick one)
+  description: Use Maven or Gradle, write JUnit 5 tests, and put it on GitHub.
+  options:
+    - "**In-memory key-value store** with TTL expiry, a custom hash map, LRU eviction, a TCP server (Ch 24) and a thread pool. Covers hashing, linked lists, heaps and concurrency."
+    - "**Job scheduler** with a DAG of tasks, topological ordering, a priority queue, and parallel execution on virtual threads."

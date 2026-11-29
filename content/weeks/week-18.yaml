@@ -1,0 +1,17 @@
+week: 18
+phase: 4
+title: Heaps and Balanced Trees
+chapters: []
+concepts:
+  - { id: binary-heap, title: "Binary heap (sift up/down, O(n) heapify)" }
+  - { id: avl-trees, title: AVL rotations }
+  - { id: red-black-trees, title: "Red-black trees (conceptually; `TreeMap` is one)" }
+exercises:
+  - { id: w18-min-heap, title: "Implement a binary min-heap", kind: implement }
+  - { id: w18-avl, title: "Implement AVL rotations", kind: implement }
+problems:
+  - { id: kth-largest, title: Kth Largest Element }
+  - { id: merge-k-sorted, title: Merge K Sorted Lists }
+  - { id: median-data-stream, title: Find Median from Data Stream (two heaps) }
+  - { id: task-scheduler, title: Task Scheduler }
+  - { id: k-closest-points, title: K Closest Points }

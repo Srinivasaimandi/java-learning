@@ -1,0 +1,22 @@
+week: 9
+phase: 2
+title: Complexity Analysis and Arrays
+chapters: []
+concepts:
+  - { id: big-o, title: "Big-O, Θ and Ω" }
+  - { id: case-analysis, title: "Best, average and worst case" }
+  - { id: amortized-analysis, title: Amortized analysis (dynamic array growth) }
+  - { id: space-complexity, title: Space complexity }
+  - { id: two-pointers, title: Two pointers }
+  - { id: sliding-window, title: Sliding window }
+  - { id: prefix-sums, title: Prefix sums }
+  - { id: kadane, title: "Kadane's algorithm" }
+exercises:
+  - { id: w09-dynamic-array, title: "Implement `DynamicArray<T>` with resizing", kind: implement }
+problems:
+  - { id: two-sum-sorted, title: Two Sum (sorted) }
+  - { id: max-subarray, title: Max Subarray }
+  - { id: move-zeroes, title: Move Zeroes }
+  - { id: longest-substring-no-repeat, title: Longest Substring Without Repeating Chars }
+  - { id: product-except-self, title: Product of Array Except Self }
+  - { id: rotate-array, title: Rotate Array }

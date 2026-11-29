@@ -1,0 +1,19 @@
+week: 20
+phase: 4
+title: "Graphs I: Representation and Traversal"
+chapters: []
+notes: The original plan treats Weeks 20–21 as one block. It's split here into traversal (20) and weighted graphs (21).
+concepts:
+  - { id: graph-representations, title: "Adjacency matrix vs adjacency list (`List<List<Integer>>`, `Map<Integer, List<Edge>>`)" }
+  - { id: bfs, title: BFS }
+  - { id: dfs, title: DFS }
+  - { id: topological-sort, title: "Topological sort (Kahn's algorithm and DFS)" }
+  - { id: cycle-detection, title: Cycle detection (directed and undirected) }
+  - { id: bipartite, title: Bipartite check }
+problems:
+  - { id: number-of-islands, title: Number of Islands }
+  - { id: clone-graph, title: Clone Graph }
+  - { id: course-schedule, title: Course Schedule I & II }
+  - { id: rotting-oranges, title: Rotting Oranges }
+  - { id: pacific-atlantic, title: Pacific Atlantic Water Flow }
+  - { id: word-ladder, title: Word Ladder }

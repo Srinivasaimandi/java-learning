@@ -1,0 +1,17 @@
+week: 13
+phase: 2
+title: Recursion and Backtracking
+chapters: []
+concepts:
+  - { id: call-stack, title: The call stack }
+  - { id: base-cases, title: Base cases }
+  - { id: recursion-trees, title: Recursion trees }
+  - { id: backtracking-template, title: "The \"choose / explore / un-choose\" backtracking template" }
+problems:
+  - { id: subsets, title: Subsets }
+  - { id: permutations, title: Permutations }
+  - { id: combination-sum, title: Combination Sum }
+  - { id: n-queens, title: N-Queens }
+  - { id: sudoku-solver, title: Sudoku Solver }
+  - { id: word-search, title: Word Search }
+  - { id: tower-of-hanoi, title: Tower of Hanoi }

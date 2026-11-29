@@ -1,0 +1,7 @@
+id: 0
+title: Foundations
+weeks: [1, 3]
+goal: Write, compile and debug small programs comfortably.
+checkpoint:
+  title: CLI calculator and number-guessing game
+  description: Build both using only static methods and arrays.

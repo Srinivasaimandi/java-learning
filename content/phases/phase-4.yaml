@@ -1,0 +1,7 @@
+id: 4
+title: Core DSA II, Non-Linear Structures
+weeks: [17, 21]
+goal: Implement trees, heaps, tries, union-find and graphs, then solve problems with them.
+checkpoint:
+  title: Metro route planner
+  description: "Read stations and edges from a file (Ch 22 java.io / Ch 23 NIO `Files.readAllLines`) and find the shortest path (Dijkstra), the fewest transfers (BFS), and autocomplete for station names (trie)."

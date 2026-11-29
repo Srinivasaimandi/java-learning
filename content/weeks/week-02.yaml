@@ -1,0 +1,15 @@
+week: 2
+phase: 0
+title: Data Types, Variables, Arrays and Operators
+chapters: ["Ch 3 Data Types, Variables, Arrays", "Ch 4 Operators"]
+concepts:
+  - { id: primitives, title: Primitive types }
+  - { id: type-promotion-casting, title: Type promotion and casting }
+  - { id: var, title: "Local variable type inference (`var`)" }
+  - { id: arrays-1d-2d, title: 1D and 2D arrays }
+  - { id: bitwise-operators, title: Bitwise operators }
+exercises:
+  - { id: w02-xor-swap, title: Swap two numbers without a temp variable (XOR) }
+  - { id: w02-reverse-array, title: Reverse an array }
+  - { id: w02-matrix-transpose, title: Matrix transpose }
+  - { id: w02-count-set-bits, title: Count set bits }
