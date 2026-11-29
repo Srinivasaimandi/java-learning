@@ -1,16 +1,97 @@
 week: 25
 phase: 6
 title: Concurrency
+summary: "Threads, locks and the java.util.concurrent toolkit, through to Java 21's virtual threads. Correctness first, speed second."
 chapters: ["Ch 11 Multithreaded Programming", "Ch 29 The Concurrency Utilities"]
 concepts:
-  - { id: thread-runnable, title: "`Thread` and `Runnable`" }
-  - { id: synchronized, title: "`synchronized`, `wait`/`notify`" }
-  - { id: executor-service, title: "`ExecutorService`" }
-  - { id: futures, title: "`Future` and `CompletableFuture`" }
-  - { id: concurrent-collections, title: "`ConcurrentHashMap`" }
-  - { id: sync-utilities, title: "`CountDownLatch` and `ReentrantLock`" }
-  - { id: virtual-threads, title: Virtual threads (Java 21) }
+  - id: thread-runnable
+    title: "`Thread` and `Runnable`"
+    summary: "A `Runnable` is the task; a `Thread` runs it. Call `start()`, never `run()` (that runs it on the current thread). In real code, hand tasks to an executor instead of creating threads yourself."
+    resources:
+      - { title: "Multithreading in Java", url: "https://www.geeksforgeeks.org/multithreading-in-java/" }
+      - { title: "Processes and threads (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/concurrency/procthread.html" }
+  - id: synchronized
+    title: "`synchronized`, `wait`/`notify` and visibility"
+    summary: "`synchronized` gives mutual exclusion *and* makes writes visible to other threads. `count++` isn't atomic. Call `wait()` in a `while` loop that rechecks the condition, because spurious wake-ups happen."
+    resources:
+      - { title: "Synchronization in Java", url: "https://www.geeksforgeeks.org/synchronization-in-java/" }
+      - { title: "Guarded blocks, wait and notify (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/concurrency/guardmeth.html" }
+  - id: executor-service
+    title: "`ExecutorService`"
+    summary: "A thread pool that runs submitted tasks: `Executors.newFixedThreadPool(n)`. Always shut it down, or use try-with-resources, since `ExecutorService` is `AutoCloseable` in Java 21."
+    resources:
+      - { title: "ExecutorService in Java", url: "https://www.geeksforgeeks.org/java-util-concurrent-executorservice-interface-with-examples/" }
+      - { title: "Executors (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/concurrency/executors.html" }
+  - id: futures
+    title: "`Future` and `CompletableFuture`"
+    summary: "A `Future` is a result that isn't ready yet. `CompletableFuture` chains async steps (`thenApply`, `thenCompose`, `thenCombine`, `exceptionally`) without blocking until the very end."
+    resources:
+      - { title: "CompletableFuture in Java", url: "https://www.geeksforgeeks.org/completablefuture-in-java/" }
+  - id: concurrent-collections
+    title: "`ConcurrentHashMap` and `BlockingQueue`"
+    summary: "Thread-safe collections built for concurrency: `ConcurrentHashMap` (use `merge` and `compute` for atomic updates) and `BlockingQueue` (`put` and `take` block, which is perfect for producer-consumer)."
+    resources:
+      - { title: "ConcurrentHashMap in Java", url: "https://www.geeksforgeeks.org/concurrenthashmap-in-java/" }
+      - { title: "BlockingQueue interface in Java", url: "https://www.geeksforgeeks.org/blockingqueue-interface-in-java/" }
+  - id: sync-utilities
+    title: "`CountDownLatch`, `ReentrantLock` and atomics"
+    summary: "A latch waits for N events. `ReentrantLock` adds `tryLock`, timeouts and fairness over `synchronized`. `AtomicInteger` and `LongAdder` count without any locks."
+    resources:
+      - { title: "CountDownLatch in Java", url: "https://www.geeksforgeeks.org/countdownlatch-in-java/" }
+      - { title: "ReentrantLock in Java", url: "https://www.geeksforgeeks.org/reentrant-lock-java/" }
+  - id: virtual-threads
+    title: Virtual threads (Java 21)
+    summary: "Lightweight threads managed by the JVM: you can have millions. Blocking I/O becomes cheap again, so simple thread-per-task code scales. They don't make CPU-bound work any faster."
+    resources:
+      - { title: "Virtual threads in Java", url: "https://www.geeksforgeeks.org/virtual-threads-in-java/" }
+      - { title: "Virtual threads (Oracle)", url: "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html" }
 exercises:
-  - { id: w25-producer-consumer, title: "Producer-consumer with a `BlockingQueue`" }
-  - { id: w25-bounded-buffer, title: A thread-safe bounded buffer }
-  - { id: w25-parallel-merge-sort, title: "Parallel merge sort with `ForkJoinPool`" }
+  - id: w25-race-condition
+    title: See a race condition, then fix it three ways
+    level: easy
+    prompt: |
+      Start 8 threads that each increment a shared `int counter` 1,000,000 times. Print the result. (It won't be 8,000,000.)
+      Fix it three ways and time each: `synchronized`, `AtomicInteger`, and `LongAdder`.
+    hints:
+      - "`counter++` is three steps: read, add, write. Two threads can read the same value."
+      - "Use `thread.join()` to wait for all threads before printing."
+  - id: w25-producer-consumer
+    title: "Producer-consumer with a `BlockingQueue`"
+    level: medium
+    prompt: |
+      Two producers generate 1,000 numbers each; three consumers square them and add to a shared total.
+      Use an `ArrayBlockingQueue` with capacity 10. Shut down cleanly with a **poison pill** value, so no consumer hangs.
+    hints:
+      - "Send one poison pill per consumer."
+      - "Use `LongAdder` or `AtomicLong` for the shared total."
+  - id: w25-bounded-buffer
+    title: A thread-safe bounded buffer
+    level: hard
+    prompt: |
+      Build your own `BoundedBuffer<T>` with `put` and `take` that block when full or empty, **without** `java.util.concurrent` collections:
+      1. using `synchronized` with `wait`/`notifyAll`
+      2. using a `ReentrantLock` with two `Condition`s (`notFull`, `notEmpty`)
+      Reuse it in place of the `BlockingQueue` from the previous exercise.
+    hints:
+      - "Always `while (count == capacity) wait();`, never `if`."
+      - "With two conditions you can `signal` exactly the waiting side instead of waking everyone."
+  - id: w25-parallel-merge-sort
+    title: "Parallel merge sort with `ForkJoinPool`"
+    level: hard
+    prompt: |
+      Write a `RecursiveAction` that sorts its half in parallel when the subarray is larger than a threshold, and falls back to `Arrays.sort` below it.
+      Benchmark it against a single-threaded merge sort and `Arrays.parallelSort` on 10,000,000 ints, trying thresholds of 1,000, 10,000 and 100,000.
+    hints:
+      - "`invokeAll(left, right)` forks both halves and waits for them."
+      - "If the threshold is too small, task overhead dominates. Your measurements should show it."
+    resources:
+      - { title: "Fork/Join (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/concurrency/forkjoin.html" }
+  - id: w25-virtual-threads
+    title: 10,000 sleeping tasks
+    level: easy
+    prompt: |
+      Submit 10,000 tasks that each `Thread.sleep(1000)` and then return their index.
+      Run them on `Executors.newFixedThreadPool(100)`, then on `Executors.newVirtualThreadPerTaskExecutor()`. Compare the total time and explain the difference.
+    hints:
+      - "With 100 platform threads, 10,000 one-second tasks take about 100 seconds."
+      - "A sleeping virtual thread releases its carrier thread, so they all sleep at the same time."

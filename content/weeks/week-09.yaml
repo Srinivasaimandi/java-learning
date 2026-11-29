@@ -1,22 +1,77 @@
 week: 9
 phase: 2
 title: Complexity Analysis and Arrays
+summary: Measure algorithms with Big-O, build a resizable array, and learn the four array patterns that solve most easy and medium problems.
 chapters: []
 concepts:
-  - { id: big-o, title: "Big-O, Θ and Ω" }
-  - { id: case-analysis, title: "Best, average and worst case" }
-  - { id: amortized-analysis, title: Amortized analysis (dynamic array growth) }
-  - { id: space-complexity, title: Space complexity }
-  - { id: two-pointers, title: Two pointers }
-  - { id: sliding-window, title: Sliding window }
-  - { id: prefix-sums, title: Prefix sums }
-  - { id: kadane, title: "Kadane's algorithm" }
+  - id: big-o
+    title: "Big-O, Θ and Ω"
+    summary: "Big-O is an upper bound on growth, Ω a lower bound, Θ a tight bound. Drop constants and lower-order terms: `3n² + 10n` is Θ(n²). What matters is how the cost scales as input grows."
+    resources:
+      - { title: "Big O notation tutorial", url: "https://www.geeksforgeeks.org/analysis-algorithms-big-o-analysis/" }
+      - { title: "Asymptotic notations (Θ, O, Ω)", url: "https://www.geeksforgeeks.org/types-of-asymptotic-notations-in-complexity-analysis-of-algorithms/" }
+  - id: case-analysis
+    title: "Best, average and worst case"
+    summary: "Linear search is O(1) in the best case and O(n) in the worst. Quick sort averages O(n log n) but degrades to O(n²) on bad pivots. Interviews usually mean the worst case unless they say otherwise."
+    resources:
+      - { title: "Worst, average and best case analysis", url: "https://www.geeksforgeeks.org/worst-average-and-best-case-analysis-of-algorithms/" }
+  - id: amortized-analysis
+    title: Amortized analysis (dynamic array growth)
+    summary: "A dynamic array that doubles when full occasionally does an O(n) copy, but averaged over many appends each `add` is O(1). That's amortized cost, and why `ArrayList.add` is fast."
+    resources:
+      - { title: "Introduction to amortized analysis", url: "https://www.geeksforgeeks.org/introduction-to-amortized-analysis/" }
+  - id: space-complexity
+    title: Space complexity
+    summary: "Count the extra memory an algorithm needs beyond its input: new arrays, hash maps, and recursion depth (every call takes a stack frame)."
+    resources:
+      - { title: "Time and space complexity", url: "https://www.geeksforgeeks.org/time-complexity-and-space-complexity/" }
+  - id: two-pointers
+    title: Two pointers
+    summary: "Walk two indexes through an array (toward each other, or one fast and one slow) to turn many O(n²) pair searches into O(n). Works best on sorted arrays or in-place partitioning."
+    resources:
+      - { title: "Two pointers technique", url: "https://www.geeksforgeeks.org/two-pointers-technique/" }
+  - id: sliding-window
+    title: Sliding window
+    summary: "Keep a window `[left, right]` over the array and move its edges instead of recomputing every subarray. Use it for 'longest/shortest/max subarray or substring with property X'."
+    resources:
+      - { title: "Window sliding technique", url: "https://www.geeksforgeeks.org/window-sliding-technique/" }
+  - id: prefix-sums
+    title: Prefix sums
+    summary: "Precompute `prefix[i] = a[0] + … + a[i-1]` once in O(n); then any range sum is `prefix[r+1] - prefix[l]` in O(1)."
+    resources:
+      - { title: "Prefix sum array", url: "https://www.geeksforgeeks.org/prefix-sum-array-implementation-applications-competitive-programming/" }
+  - id: kadane
+    title: "Kadane's algorithm"
+    summary: "Maximum subarray sum in O(n): at each element, either extend the best subarray ending at the previous element or start fresh here. Your first taste of dynamic programming."
+    resources:
+      - { title: "Largest sum contiguous subarray (Kadane's)", url: "https://www.geeksforgeeks.org/largest-sum-contiguous-subarray/" }
 exercises:
-  - { id: w09-dynamic-array, title: "Implement `DynamicArray<T>` with resizing", kind: implement }
+  - id: w09-dynamic-array
+    title: "Implement `DynamicArray<T>` with resizing"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement `DynamicArray<T> implements Iterable<T>` backed by an `Object[]` that starts at capacity 4:
+      - `add(T)`, `add(int index, T)`, `get(int)`, `set(int, T)`, `remove(int)`, `size()`, `isEmpty()`, `contains(Object)`
+      - double the capacity when full; halve it when only a quarter full
+      - throw `IndexOutOfBoundsException` for bad indexes
+      - an iterator so it works in for-each loops
+      Measure: time 10 million `add` calls, then change growth to `+10` instead of doubling and time it again. Explain the difference using amortized analysis.
+    example: |
+      var a = new DynamicArray<String>();
+      a.add("x"); a.add("y"); a.add(0, "w");   // [w, x, y]
+      a.remove(1);                              // returns "x" -> [w, y]
+    hints:
+      - "Generic array creation isn't allowed: use `(T[]) new Object[4]` with `@SuppressWarnings(\"unchecked\")`, or store `Object[]` and cast on `get`."
+      - "`System.arraycopy` shifts elements for insert and remove."
+      - "Set removed slots to `null` so the garbage collector can reclaim the objects."
+      - "Why halve at a quarter, not at half? Think about add/remove alternating right at the boundary."
+    resources:
+      - { title: "How do dynamic arrays work?", url: "https://www.geeksforgeeks.org/how-do-dynamic-arrays-work/" }
 problems:
-  - { id: two-sum-sorted, title: Two Sum (sorted) }
-  - { id: max-subarray, title: Max Subarray }
-  - { id: move-zeroes, title: Move Zeroes }
-  - { id: longest-substring-no-repeat, title: Longest Substring Without Repeating Chars }
-  - { id: product-except-self, title: Product of Array Except Self }
-  - { id: rotate-array, title: Rotate Array }
+  - { id: two-sum-sorted, title: Two Sum (sorted), level: medium, leetcode: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/", gfg: "https://www.geeksforgeeks.org/check-if-pair-with-given-sum-exists-in-array/" }
+  - { id: max-subarray, title: Max Subarray, level: medium, leetcode: "https://leetcode.com/problems/maximum-subarray/", gfg: "https://www.geeksforgeeks.org/largest-sum-contiguous-subarray/" }
+  - { id: move-zeroes, title: Move Zeroes, level: easy, leetcode: "https://leetcode.com/problems/move-zeroes/", gfg: "https://www.geeksforgeeks.org/move-zeroes-end-array/" }
+  - { id: longest-substring-no-repeat, title: Longest Substring Without Repeating Chars, level: medium, leetcode: "https://leetcode.com/problems/longest-substring-without-repeating-characters/", gfg: "https://www.geeksforgeeks.org/length-of-the-longest-substring-without-repeating-characters/" }
+  - { id: product-except-self, title: Product of Array Except Self, level: medium, leetcode: "https://leetcode.com/problems/product-of-array-except-self/", gfg: "https://www.geeksforgeeks.org/a-product-array-puzzle/" }
+  - { id: rotate-array, title: Rotate Array, level: medium, leetcode: "https://leetcode.com/problems/rotate-array/", gfg: "https://www.geeksforgeeks.org/array-rotation/" }

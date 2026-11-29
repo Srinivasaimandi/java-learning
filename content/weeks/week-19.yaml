@@ -1,18 +1,65 @@
 week: 19
 phase: 4
 title: Tries, Union-Find and Segment Trees
+summary: Three specialised structures that turn hard problems easy. Prefix search, connectivity, and range queries with updates.
 chapters: []
 concepts:
-  - { id: trie, title: Trie }
-  - { id: union-find, title: Disjoint Set Union (path compression, union by rank) }
-  - { id: segment-fenwick, title: Segment tree / Fenwick tree }
+  - id: trie
+    title: Trie
+    summary: "A tree of characters where each path from the root spells a prefix. Insert and search cost O(word length), however many words are stored, which makes it ideal for autocomplete and word games."
+    resources:
+      - { title: "Trie data structure", url: "https://www.geeksforgeeks.org/trie-insert-and-search/" }
+  - id: union-find
+    title: Disjoint Set Union (path compression, union by rank)
+    summary: "Tracks which elements are in the same group. `find` returns a group's representative and `union` merges two groups. With path compression and union by rank, both are effectively O(1)."
+    resources:
+      - { title: "Union-Find algorithm (union by rank and path compression)", url: "https://www.geeksforgeeks.org/union-by-rank-and-path-compression-in-union-find-algorithm/" }
+      - { title: "Union-Find visualisation (VisuAlgo)", url: "https://visualgo.net/en/ufds" }
+  - id: segment-fenwick
+    title: Segment tree / Fenwick tree
+    summary: "Both answer range queries (sum, min) *and* point updates in O(log n), where a prefix-sum array needs O(n) per update. A Fenwick tree is shorter to write; a segment tree is more flexible."
+    resources:
+      - { title: "Segment tree (sum of given range)", url: "https://www.geeksforgeeks.org/segment-tree-sum-of-given-range/" }
+      - { title: "Binary indexed tree (Fenwick tree)", url: "https://www.geeksforgeeks.org/binary-indexed-tree-or-fenwick-tree-2/" }
+      - { title: "Segment tree visualisation (VisuAlgo)", url: "https://visualgo.net/en/segmenttree" }
 exercises:
-  - { id: w19-trie, title: "Implement a trie (insert/search/startsWith)", kind: implement }
-  - { id: w19-dsu, title: "Implement DSU with path compression and union by rank", kind: implement }
-  - { id: w19-range-sum, title: "Implement a segment tree or Fenwick tree for range sums", kind: implement }
+  - id: w19-trie
+    title: "Implement a trie (insert/search/startsWith)"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement `Trie` with `insert(word)`, `search(word)`, `startsWith(prefix)` and `List<String> complete(prefix, limit)` that returns up to `limit` words with that prefix in alphabetical order.
+      Load a word list (e.g. `/usr/share/dict/words` on macOS) and try autocompleting a few prefixes.
+    example: |
+      insert "car", "card", "care", "cat"
+      search("car") -> true,  search("ca") -> false
+      complete("car", 10) -> [car, card, care]
+    hints:
+      - "Each node: `Node[] next = new Node[26]` (lowercase only) or `Map<Character, Node>`, plus `boolean isWord`."
+      - "`complete` = walk to the prefix's node, then DFS in child order, stopping after `limit` words."
+  - id: w19-dsu
+    title: "Implement DSU with path compression and union by rank"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement `DisjointSet(int n)` with `find(x)`, `union(a, b)` (returns false if they were already joined), `connected(a, b)` and `count()` (the number of groups).
+      Compare the speed of 1,000,000 random unions and finds with and without path compression.
+    hints:
+      - "Path compression: `parent[x] = find(parent[x])`, so every node on the path points straight at the root afterwards."
+      - "Union by rank: attach the shorter tree under the taller one."
+  - id: w19-range-sum
+    title: "Implement a segment tree or Fenwick tree for range sums"
+    kind: implement
+    level: hard
+    prompt: |
+      Implement `RangeSum(int[] data)` with `update(i, value)` and `sum(l, r)` (inclusive), both O(log n).
+      Check it against a brute-force version on 10,000 random operations.
+    hints:
+      - "Fenwick: `for (i++; i <= n; i += i & -i) tree[i] += delta;` to update, and `i -= i & -i` to query a prefix."
+      - "`sum(l, r) = prefix(r) - prefix(l - 1)`. `update` must add the *difference* between the new value and the old one."
 problems:
-  - { id: implement-trie, title: Implement Trie }
-  - { id: word-search-ii, title: Word Search II }
-  - { id: number-of-provinces, title: Number of Provinces }
-  - { id: redundant-connection, title: Redundant Connection }
-  - { id: range-sum-mutable, title: Range Sum Query (Mutable) }
+  - { id: implement-trie, title: Implement Trie, level: medium, leetcode: "https://leetcode.com/problems/implement-trie-prefix-tree/", gfg: "https://www.geeksforgeeks.org/trie-insert-and-search/" }
+  - { id: word-search-ii, title: Word Search II, level: hard, leetcode: "https://leetcode.com/problems/word-search-ii/", gfg: "https://www.geeksforgeeks.org/boggle-find-possible-words-board-characters/" }
+  - { id: number-of-provinces, title: Number of Provinces, level: medium, leetcode: "https://leetcode.com/problems/number-of-provinces/", gfg: "https://www.geeksforgeeks.org/connected-components-in-an-undirected-graph/" }
+  - { id: redundant-connection, title: Redundant Connection, level: medium, leetcode: "https://leetcode.com/problems/redundant-connection/" }
+  - { id: range-sum-mutable, title: Range Sum Query (Mutable), level: medium, leetcode: "https://leetcode.com/problems/range-sum-query-mutable/", gfg: "https://www.geeksforgeeks.org/segment-tree-sum-of-given-range/" }

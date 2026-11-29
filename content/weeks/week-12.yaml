@@ -1,19 +1,58 @@
 week: 12
 phase: 2
 title: Stacks and Queues
+summary: LIFO and FIFO structures built two ways each, plus the monotonic stack and deque patterns that solve "next greater" and sliding-window problems in O(n).
 chapters: []
 concepts:
-  - { id: stack, title: Stack }
-  - { id: queue-circular, title: Queue (circular array) }
-  - { id: deque, title: Deque }
-  - { id: monotonic-stack, title: Monotonic stack and deque }
+  - id: stack
+    title: Stack
+    summary: "Last in, first out: `push`, `pop`, `peek`, all O(1). Use it for undo, matching brackets, expression evaluation, and turning recursion into iteration. In Java, prefer `ArrayDeque` over the legacy `Stack` class."
+    resources:
+      - { title: "Stack data structure", url: "https://www.geeksforgeeks.org/stack-data-structure/" }
+      - { title: "Stack visualisation (VisuAlgo)", url: "https://visualgo.net/en/list" }
+  - id: queue-circular
+    title: Queue (circular array)
+    summary: "First in, first out. In an array, `head` and `tail` indexes wrap around with `% capacity` so no element ever has to shift, making `offer` and `poll` both O(1)."
+    resources:
+      - { title: "Queue data structure", url: "https://www.geeksforgeeks.org/queue-data-structure/" }
+      - { title: "Circular array implementation of a queue", url: "https://www.geeksforgeeks.org/introduction-to-circular-queue/" }
+  - id: deque
+    title: Deque
+    summary: "A double-ended queue: add and remove at both ends in O(1). Java's `ArrayDeque` is the go-to stack *and* queue."
+    resources:
+      - { title: "Deque (double-ended queue)", url: "https://www.geeksforgeeks.org/deque-set-1-introduction-applications/" }
+      - { title: "ArrayDeque (Java 21 API)", url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html" }
+  - id: monotonic-stack
+    title: Monotonic stack and deque
+    summary: "Keep the stack (or deque) sorted by popping anything that can no longer be an answer. Each element is pushed and popped at most once, so 'next greater element'-style problems drop from O(n²) to O(n)."
+    resources:
+      - { title: "Introduction to monotonic stack", url: "https://www.geeksforgeeks.org/introduction-to-monotonic-stack-2/" }
 exercises:
-  - { id: w12-stacks-queues, title: "Implement a stack (array and linked), a circular-array queue and a deque", kind: implement }
+  - id: w12-stacks-queues
+    title: "Implement a stack (array and linked), a circular-array queue and a deque"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement, all generic:
+      - `ArrayStack<T>` (resizing) and `LinkedStack<T>`, both behind a common `Stack<T>` interface
+      - `CircularQueue<T>` with a fixed capacity: `offer` returns false when full, `poll` returns null when empty
+      - `ArrayDequeImpl<T>` with `addFirst/addLast/pollFirst/pollLast/peekFirst/peekLast`, resizing when full
+      Write a test that pushes and offers 1,000,000 items to each and checks the order coming back out.
+    example: |
+      CircularQueue<Integer> q = new CircularQueue<>(3);
+      q.offer(1); q.offer(2); q.offer(3);
+      q.offer(4);   // false
+      q.poll();     // 1
+      q.offer(4);   // true (wrapped around)
+    hints:
+      - "Track `head` and `size`; the tail index is `(head + size) % capacity`."
+      - "For the deque, `addFirst` moves head back: `head = (head - 1 + capacity) % capacity`."
+      - "When resizing a circular buffer, copy the elements in logical order starting at `head`, not raw array order."
 problems:
-  - { id: valid-parentheses, title: Valid Parentheses }
-  - { id: min-stack, title: Min Stack }
-  - { id: eval-rpn, title: Evaluate Reverse Polish Notation }
-  - { id: next-greater-element, title: Next Greater Element (monotonic stack) }
-  - { id: daily-temperatures, title: Daily Temperatures }
-  - { id: queue-two-stacks, title: A queue built from two stacks }
-  - { id: sliding-window-max, title: Sliding Window Maximum (monotonic deque) }
+  - { id: valid-parentheses, title: Valid Parentheses, level: easy, leetcode: "https://leetcode.com/problems/valid-parentheses/", gfg: "https://www.geeksforgeeks.org/check-for-balanced-parentheses-in-an-expression/" }
+  - { id: min-stack, title: Min Stack, level: medium, leetcode: "https://leetcode.com/problems/min-stack/", gfg: "https://www.geeksforgeeks.org/design-and-implement-special-stack-data-structure/" }
+  - { id: eval-rpn, title: Evaluate Reverse Polish Notation, level: medium, leetcode: "https://leetcode.com/problems/evaluate-reverse-polish-notation/", gfg: "https://www.geeksforgeeks.org/evaluation-of-postfix-expression/" }
+  - { id: next-greater-element, title: Next Greater Element (monotonic stack), level: easy, leetcode: "https://leetcode.com/problems/next-greater-element-i/", gfg: "https://www.geeksforgeeks.org/next-greater-element/" }
+  - { id: daily-temperatures, title: Daily Temperatures, level: medium, leetcode: "https://leetcode.com/problems/daily-temperatures/" }
+  - { id: queue-two-stacks, title: A queue built from two stacks, level: easy, leetcode: "https://leetcode.com/problems/implement-queue-using-stacks/", gfg: "https://www.geeksforgeeks.org/queue-using-stacks/" }
+  - { id: sliding-window-max, title: Sliding Window Maximum (monotonic deque), level: hard, leetcode: "https://leetcode.com/problems/sliding-window-maximum/", gfg: "https://www.geeksforgeeks.org/sliding-window-maximum-maximum-of-all-subarrays-of-size-k/" }

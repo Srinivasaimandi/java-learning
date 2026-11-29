@@ -1,58 +1,64 @@
 import { Link, useParams } from 'react-router-dom';
-import { getPhase, phases, weeksOf } from '../lib/content';
+import { getPhase, weeksOf } from '../lib/content';
 import { Inline } from '../components/Inline';
 import { ProgressBar } from '../components/ProgressBar';
-import { CheckItem } from '../components/CheckItem';
 import { checkpointKey, useStats, weekKey } from '../lib/useStats';
 import { NotFound } from './NotFound';
 
 export function PhasePage() {
   const id = Number(useParams().id);
   const phase = getPhase(id);
-  const { isDone, weekItems, phaseWeeks } = useStats();
+  const { isDone, toggle, weekItems, phaseWeeks } = useStats();
   if (!phase) return <NotFound />;
+  const prev = getPhase(id - 1);
+  const next = getPhase(id + 1);
+  const cpDone = isDone(checkpointKey(phase));
 
   return (
-    <>
-      <p className="crumbs"><Link to="/">Roadmap</Link> / Phase {phase.id}</p>
-      <h1>Phase {phase.id}: {phase.title}</h1>
-      <p className="muted">Weeks {phase.weeks[0]}–{phase.weeks[1]}</p>
-      <p className="lead"><strong>Goal:</strong> <Inline text={phase.goal} /></p>
-      <ProgressBar {...phaseWeeks(phase)} label="Weeks completed" />
+    <div className="page">
+      <div className="eyebrow">Phase {phase.id}<span className="count">weeks {phase.weeks[0]}–{phase.weeks[1]}</span></div>
+      <h1>{phase.title}</h1>
+      <p className="lead"><Inline text={phase.goal} /></p>
+      <div className="meta"><span>Weeks completed</span><div style={{ flex: 1 }}><ProgressBar {...phaseWeeks(phase)} /></div></div>
 
       <h2>Weeks</h2>
-      <ul className="week-list">
+      <div className="cards">
         {weeksOf(phase).map((w) => {
           const s = weekItems(w);
           return (
-            <li key={w.week} className={isDone(weekKey(w)) ? 'is-done' : ''}>
-              <Link to={`/week/${w.week}`}>
-                <span className="week-num">Week {w.week}</span>
-                <span className="week-title"><Inline text={w.title} /></span>
-                {s.total > 0 && <ProgressBar {...s} label={`Week ${w.week} items`} />}
-              </Link>
-            </li>
+            <Link key={w.week} to={`/week/${w.week}`} className={`card${isDone(weekKey(w)) ? ' done' : ''}`}>
+              <strong>Week {w.week}: {w.title}</strong>
+              <span className="card-sum">{w.summary}</span>
+              <ProgressBar {...s} label={`Week ${w.week} items`} />
+            </Link>
           );
         })}
-      </ul>
+      </div>
 
       {phase.checkpoint && (
-        <section className="callout">
+        <>
           <h2>Checkpoint</h2>
-          <ul className="checks">
-            <CheckItem id={checkpointKey(phase)} title={`**${phase.checkpoint.title}**`} />
-          </ul>
-          <p><Inline text={phase.checkpoint.description} /></p>
-          {phase.checkpoint.options && (
-            <ol>{phase.checkpoint.options.map((o, i) => <li key={i}><Inline text={o} /></li>)}</ol>
-          )}
-        </section>
+          <div className={`task${cpDone ? ' done' : ''}`}>
+            <div className="task-head">
+              <input type="checkbox" className="check" checked={cpDone} onChange={() => toggle(checkpointKey(phase))}
+                aria-label={`Mark checkpoint ${phase.checkpoint.title} done`} />
+              <div className="task-title">
+                <strong>{phase.checkpoint.title}</strong>
+                <div className="prose"><p><Inline text={phase.checkpoint.description} /></p>
+                  {phase.checkpoint.options && (
+                    <ol>{phase.checkpoint.options.map((o, i) => <li key={i}><Inline text={o} /></li>)}</ol>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
 
       <nav className="pager">
-        {id > 0 ? <Link to={`/phase/${id - 1}`}>← Phase {id - 1}</Link> : <span />}
-        {id < phases.length - 1 ? <Link to={`/phase/${id + 1}`}>Phase {id + 1} →</Link> : <span />}
+        {prev && <Link to={`/phase/${prev.id}`}><small>← Previous phase</small>{prev.title}</Link>}
+        {next && <Link className="next" to={`/phase/${next.id}`}><small>Next phase →</small>{next.title}</Link>}
       </nav>
-    </>
+    </div>
   );
 }

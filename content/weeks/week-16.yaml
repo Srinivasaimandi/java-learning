@@ -1,13 +1,67 @@
 week: 16
 phase: 3
 title: Records, Sealed Classes and Modern Features
+summary: "Modern Java: records, sealed hierarchies, pattern matching with switch and record patterns, text blocks, and try-with-resources."
 chapters: ["Ch 17 Switch Expressions, Records & Recent Features", "Ch 13 I/O & try-with-resources", "Ch 21 java.util Part 2"]
 concepts:
-  - { id: records, title: Records }
-  - { id: sealed-classes, title: Sealed classes }
-  - { id: pattern-matching, title: "Pattern matching for `instanceof` and `switch`" }
-  - { id: record-patterns, title: Record patterns }
-  - { id: text-blocks, title: Text blocks }
-  - { id: try-with-resources, title: try-with-resources }
+  - id: records
+    title: Records
+    summary: "`record Point(int x, int y) {}` is a final, immutable data class with the constructor, accessors, `equals`, `hashCode` and `toString` generated for you. Add validation in a compact constructor."
+    resources:
+      - { title: "Records in Java", url: "https://www.geeksforgeeks.org/what-are-java-records-and-how-to-use-them-alongside-constructors-and-methods/" }
+      - { title: "Using record to model immutable data (dev.java)", url: "https://dev.java/learn/records/" }
+  - id: sealed-classes
+    title: Sealed classes
+    summary: "`sealed interface Shape permits Circle, Square` fixes the set of subtypes, so the compiler knows every case. Combined with a switch, that lets it check you've handled them all, without a `default`."
+    resources:
+      - { title: "Sealed class in Java", url: "https://www.geeksforgeeks.org/sealed-class-in-java/" }
+      - { title: "Sealed classes and interfaces (Oracle)", url: "https://docs.oracle.com/en/java/javase/21/language/sealed-classes-and-interfaces.html" }
+  - id: pattern-matching
+    title: "Pattern matching for `instanceof` and `switch`"
+    summary: "`if (o instanceof String s)` tests and binds in one step. Switch can match on types, with guards: `case Circle c when c.r() > 10 -> ...`."
+    resources:
+      - { title: "Pattern matching for switch in Java", url: "https://www.geeksforgeeks.org/pattern-matching-for-switch-in-java/" }
+      - { title: "Pattern matching for switch (Oracle)", url: "https://docs.oracle.com/en/java/javase/21/language/pattern-matching-switch.html" }
+  - id: record-patterns
+    title: Record patterns
+    summary: "Deconstruct records right in the pattern: `case Add(Num(var a), Num(var b)) -> a + b`. Patterns nest, so you can match a whole tree shape in one line."
+    resources:
+      - { title: "Record patterns (Oracle)", url: "https://docs.oracle.com/en/java/javase/21/language/record-patterns.html" }
+  - id: text-blocks
+    title: Text blocks
+    summary: "Triple-quoted multi-line strings (`\"\"\"`) with incidental indentation stripped. Great for JSON, SQL and test fixtures."
+    resources:
+      - { title: "Text blocks in Java", url: "https://www.geeksforgeeks.org/text-blocks-in-java-15/" }
+      - { title: "Text blocks (Oracle)", url: "https://docs.oracle.com/en/java/javase/21/text-blocks/index.html" }
+  - id: try-with-resources
+    title: try-with-resources
+    summary: "`try (var in = Files.newBufferedReader(path)) { ... }` closes anything that is `AutoCloseable`, even when an exception is thrown, and keeps secondary exceptions as 'suppressed'."
+    resources:
+      - { title: "Try-with-resources in Java", url: "https://www.geeksforgeeks.org/try-with-resources-feature-in-java/" }
+      - { title: "The try-with-resources statement (Oracle)", url: "https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html" }
 exercises:
-  - { id: w16-expr-tree, title: "Model an expression tree with `sealed interface Expr permits Num, Add, Mul` and evaluate it with a pattern-matching switch" }
+  - id: w16-expr-tree
+    title: "Model an expression tree with `sealed interface Expr permits Num, Add, Mul` and evaluate it with a pattern-matching switch"
+    level: medium
+    prompt: |
+      Model arithmetic expressions:
+      ```
+      sealed interface Expr permits Num, Add, Mul, Neg {}
+      record Num(int value) implements Expr {}
+      record Add(Expr left, Expr right) implements Expr {}
+      ...
+      ```
+      Write three functions, each a single `switch` with no `default` branch:
+      1. `int eval(Expr e)`
+      2. `String show(Expr e)`, which prints with minimal parentheses
+      3. `Expr simplify(Expr e)`, applying rules like `x * 1 → x`, `x + 0 → x`, `x * 0 → 0` using nested record patterns
+      Then add a new `Sub` record and see where the compiler complains.
+    example: |
+      Expr e = new Add(new Num(2), new Mul(new Num(3), new Num(4)));
+      eval(e)  -> 14
+      show(e)  -> 2 + 3 * 4
+      simplify(new Mul(new Num(1), new Num(7)))  -> Num[value=7]
+    hints:
+      - "`case Mul(Num(var v), Expr r) when v == 1 -> simplify(r);`"
+      - "Simplify the children first, then match on the simplified node."
+      - "Because the interface is sealed, adding `Sub` turns every switch that doesn't handle it into a compile error. That's the point."

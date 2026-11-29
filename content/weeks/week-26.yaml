@@ -1,11 +1,49 @@
 week: 26
 phase: 6
 title: Modules, Networking, Regex and Capstone
+summary: The remaining platform pieces you'll need for the capstone, then build it and review your weak spots.
 chapters: ["Ch 16 Modules", "Ch 24 Networking", "Ch 31 Regular Expressions"]
 concepts:
-  - { id: modules, title: Modules }
-  - { id: networking, title: Networking }
-  - { id: regex, title: Regular expressions }
+  - id: modules
+    title: Modules
+    summary: "`module-info.java` declares what a module `requires` and which packages it `exports`. Strong encapsulation for large codebases. Most apps can skip it, but you should be able to read one."
+    resources:
+      - { title: "Java 9 module system", url: "https://www.geeksforgeeks.org/jpms-java-platform-module-system/" }
+      - { title: "Modules (dev.java)", url: "https://dev.java/learn/modules/" }
+  - id: networking
+    title: Networking
+    summary: "`ServerSocket.accept()` and `Socket` streams give you a raw TCP server and client. The built-in `java.net.http.HttpClient` handles modern HTTP, including async and HTTP/2."
+    resources:
+      - { title: "Socket programming in Java", url: "https://www.geeksforgeeks.org/socket-programming-in-java/" }
+      - { title: "All about sockets (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/networking/sockets/index.html" }
+  - id: regex
+    title: Regular expressions
+    summary: "Compile a `Pattern` once and reuse it; a `Matcher` gives you `find`, `matches` and capture groups. Named groups (`(?<key>\\w+)`) make parsing code much easier to read."
+    resources:
+      - { title: "Regular expressions in Java", url: "https://www.geeksforgeeks.org/regular-expressions-in-java/" }
+      - { title: "Regular expressions (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/regex/index.html" }
 exercises:
-  - { id: w26-capstone, title: Build the capstone (see Phase 6) }
-  - { id: w26-weak-spots, title: Review your weak spots }
+  - id: w26-capstone
+    title: Build the capstone
+    level: hard
+    prompt: |
+      Pick one capstone from Phase 6 and build it as a Maven or Gradle project with JUnit 5 tests, pushed to GitHub.
+      Minimum bar for the **key-value store**:
+      - a text protocol over TCP: `SET key value [ttlSeconds]`, `GET key`, `DEL key`, parsed with a regex
+      - your own hash map, LRU eviction at a max size, and TTL expiry using a min-heap of expiry times
+      - one virtual thread per client
+      Minimum bar for the **job scheduler**:
+      - jobs read from a file with dependencies; reject cycles with a clear error
+      - topological order plus priorities; independent jobs run in parallel on virtual threads
+      - a summary at the end (start/end times, failures, what got skipped because a dependency failed)
+    hints:
+      - "Write tests for the data structures first. Network and threading bugs are much easier to find when the core is already known to work."
+      - "Use `nc localhost 6379` (or telnet) to test your server by hand."
+  - id: w26-weak-spots
+    title: Review your weak spots
+    level: medium
+    prompt: |
+      Open the Progress page and list every exercise or problem you haven't ticked. Pick the three topics you feel least sure about, and for each:
+      1. Re-read the concept card and one article.
+      2. Re-solve one problem from that week **from memory**, timed (30 minutes).
+      3. Write a 5-line summary of what finally made it click.

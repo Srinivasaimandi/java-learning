@@ -1,17 +1,109 @@
 week: 4
 phase: 1
 title: Classes and Methods
+summary: Objects, constructors, static members, access control, nested classes, varargs and your first recursive methods.
 chapters: ["Ch 6 Introducing Classes", "Ch 7 A Closer Look at Methods & Classes"]
 concepts:
-  - { id: constructors, title: Constructors }
-  - { id: this-keyword, title: "`this`" }
-  - { id: overloading, title: Method overloading }
-  - { id: static, title: "`static`" }
-  - { id: access-control, title: Access control }
-  - { id: nested-inner-classes, title: Nested and inner classes }
-  - { id: varargs, title: Varargs }
-  - { id: recursion-basics, title: Recursion }
+  - id: constructors
+    title: Constructors
+    summary: "A constructor initialises a new object. If you write none, Java adds a no-arg default; once you write one, it doesn't. Chain constructors with `this(...)` to avoid duplicating setup."
+    resources:
+      - { title: "Constructors in Java", url: "https://www.geeksforgeeks.org/constructors-in-java/" }
+      - { title: "Providing constructors (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html" }
+  - id: this-keyword
+    title: "`this`"
+    summary: "`this` refers to the current object. Use it to tell a field apart from a parameter with the same name (`this.balance = balance`), to call another constructor, or to pass the object to someone else."
+    resources:
+      - { title: "this reference in Java", url: "https://www.geeksforgeeks.org/this-reference-in-java/" }
+  - id: overloading
+    title: Method overloading
+    summary: "Several methods can share a name if their parameter lists differ. The compiler picks one at compile time from the argument types, so overloading on return type alone isn't allowed."
+    resources:
+      - { title: "Method overloading in Java", url: "https://www.geeksforgeeks.org/overloading-in-java/" }
+  - id: static
+    title: "`static`"
+    summary: "Static fields and methods belong to the class, not to any one object: one shared copy. A static method has no `this`, so it can't touch instance fields directly."
+    resources:
+      - { title: "static keyword in Java", url: "https://www.geeksforgeeks.org/static-keyword-java/" }
+      - { title: "Class members (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/classvars.html" }
+  - id: access-control
+    title: Access control
+    summary: "`private` (this class only), package-private (no keyword, same package), `protected` (package + subclasses) and `public`. Default to `private` fields and expose behaviour through methods."
+    resources:
+      - { title: "Access modifiers in Java", url: "https://www.geeksforgeeks.org/access-modifiers-java/" }
+      - { title: "Controlling access (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html" }
+  - id: nested-inner-classes
+    title: Nested and inner classes
+    summary: "A `static` nested class is just a class namespaced inside another, and the usual choice (for example, a linked list's `Node`). A non-static inner class holds a hidden reference to its outer object."
+    resources:
+      - { title: "Nested classes in Java", url: "https://www.geeksforgeeks.org/nested-classes-java/" }
+      - { title: "Nested classes (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html" }
+  - id: varargs
+    title: Varargs
+    summary: "`int... nums` accepts zero or more arguments and arrives in the method as an `int[]`. It must be the last parameter."
+    resources:
+      - { title: "Variable arguments (varargs) in Java", url: "https://www.geeksforgeeks.org/variable-arguments-varargs-in-java/" }
+  - id: recursion-basics
+    title: Recursion
+    summary: "A method that calls itself on a smaller input, with a base case that stops it. Every call gets its own stack frame, so very deep recursion throws `StackOverflowError`."
+    resources:
+      - { title: "Recursion in Java", url: "https://www.geeksforgeeks.org/recursion-in-java/" }
+      - { title: "Introduction to recursion", url: "https://www.geeksforgeeks.org/introduction-to-recursion-2/" }
 exercises:
-  - { id: w04-bank-account, title: "`BankAccount` class" }
-  - { id: w04-array-stack, title: "`Stack` backed by an array" }
-  - { id: w04-recursive-math, title: "Recursive factorial, fib and power" }
+  - id: w04-bank-account
+    title: "`BankAccount` class"
+    level: easy
+    prompt: |
+      Create a `BankAccount` class with:
+      - private fields `accountNumber` (String), `owner` (String) and `balance` (long, in cents, to avoid floating-point errors)
+      - a static counter that generates account numbers like `ACC-0001`, `ACC-0002`, …
+      - two constructors: `(owner)` and `(owner, openingBalance)`, the first chaining to the second with `this(...)`
+      - `deposit(long cents)` and `withdraw(long cents)` that reject non-positive amounts and overdrafts by returning `false`
+      - a `toString()` that prints the balance as `$12.34`
+    example: |
+      var a = new BankAccount("Ana", 5_000);
+      a.deposit(1_234);     // true
+      a.withdraw(100_000);  // false (insufficient funds)
+      System.out.println(a); // ACC-0001 Ana $62.34
+    hints:
+      - "`String.format(\"ACC-%04d\", ++nextId)` pads with zeros."
+      - "Why cents in a `long`? Try `0.1 + 0.2` in jshell."
+      - "Format money with `String.format(\"$%d.%02d\", balance / 100, balance % 100)`."
+  - id: w04-array-stack
+    title: "`Stack` backed by an array"
+    level: easy
+    prompt: |
+      Implement `IntStack` with a fixed capacity, backed by an `int[]`:
+      `push(int)`, `pop()`, `peek()`, `isEmpty()`, `size()`.
+      `push` on a full stack and `pop`/`peek` on an empty one should throw `IllegalStateException` with a clear message.
+    example: |
+      var s = new IntStack(3);
+      s.push(1); s.push(2); s.push(3);
+      s.pop();   // 3
+      s.peek();  // 2
+      s.size();  // 2
+    hints:
+      - "Keep an `int top` that is the number of elements; the next push goes to `data[top]`."
+      - "You don't need to clear popped slots for `int`s. For object stacks (later) you do, to avoid memory leaks."
+    resources:
+      - { title: "Stack data structure", url: "https://www.geeksforgeeks.org/stack-data-structure/" }
+  - id: w04-recursive-math
+    title: "Recursive factorial, fib and power"
+    level: easy
+    prompt: |
+      Write recursive versions of:
+      - `long factorial(int n)`
+      - `long fib(int n)`, then a memoized version using a `long[]` cache. Time both for `n = 45`.
+      - `long power(long base, int exp)` in O(log exp) using `power(b, e) = power(b, e/2)²`
+      Throw `IllegalArgumentException` for negative input.
+    example: |
+      factorial(5)  -> 120
+      fib(10)       -> 55
+      power(2, 30)  -> 1073741824
+    hints:
+      - "Naive `fib` makes about 2ⁿ calls. Draw the call tree for `fib(5)` to see the repeated work."
+      - "For `power`, compute `half = power(base, exp / 2)` once, then return `half * half`, times `base` if `exp` is odd."
+      - "`factorial(21)` overflows a `long`. Try it and see."
+    resources:
+      - { title: "Program for nth Fibonacci number", url: "https://www.geeksforgeeks.org/program-for-nth-fibonacci-number/" }
+      - { title: "Write a program to calculate pow(x, n)", url: "https://www.geeksforgeeks.org/write-a-c-program-to-calculate-powxn/" }

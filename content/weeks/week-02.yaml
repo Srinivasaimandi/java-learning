@@ -1,15 +1,101 @@
 week: 2
 phase: 0
 title: Data Types, Variables, Arrays and Operators
+summary: Java's eight primitive types, how values convert between them, arrays, and the operators (especially bitwise) that DSA leans on later.
 chapters: ["Ch 3 Data Types, Variables, Arrays", "Ch 4 Operators"]
 concepts:
-  - { id: primitives, title: Primitive types }
-  - { id: type-promotion-casting, title: Type promotion and casting }
-  - { id: var, title: "Local variable type inference (`var`)" }
-  - { id: arrays-1d-2d, title: 1D and 2D arrays }
-  - { id: bitwise-operators, title: Bitwise operators }
+  - id: primitives
+    title: Primitive types
+    summary: "Eight primitives (`byte short int long float double char boolean`) with fixed sizes on every platform. Know their ranges: `int` overflow silently wraps around, which is a classic bug in sum and midpoint calculations."
+    resources:
+      - { title: "Data types in Java", url: "https://www.geeksforgeeks.org/data-types-in-java/" }
+      - { title: "Primitive data types (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html" }
+  - id: type-promotion-casting
+    title: Type promotion and casting
+    summary: "Widening (`int` → `long`) happens automatically; narrowing (`double` → `int`) needs an explicit cast and truncates. In expressions, `byte`, `short` and `char` are promoted to `int` first, so `byte b = b + 1` doesn't compile."
+    resources:
+      - { title: "Type conversion in Java", url: "https://www.geeksforgeeks.org/type-conversion-java-examples/" }
+  - id: var
+    title: "Local variable type inference (`var`)"
+    summary: "`var` lets the compiler infer a local variable's type from its initializer. The variable is still statically typed; use it when the type is obvious from the right-hand side."
+    resources:
+      - { title: "var keyword in Java", url: "https://www.geeksforgeeks.org/var-keyword-in-java/" }
+  - id: arrays-1d-2d
+    title: 1D and 2D arrays
+    summary: "Arrays have a fixed length, are zero-indexed, and know their `length`. A 2D array is an array of arrays, so rows can have different lengths (jagged arrays)."
+    resources:
+      - { title: "Arrays in Java", url: "https://www.geeksforgeeks.org/arrays-in-java/" }
+      - { title: "Multidimensional arrays in Java", url: "https://www.geeksforgeeks.org/multidimensional-arrays-in-java/" }
+      - { title: "Arrays (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html" }
+  - id: bitwise-operators
+    title: Bitwise operators
+    summary: "`& | ^ ~ << >> >>>` work on the binary representation. They power tricks like XOR swaps, checking odd/even with `n & 1`, and bitmask DP later on. `>>>` shifts in zeros, `>>` keeps the sign."
+    resources:
+      - { title: "Bitwise operators in Java", url: "https://www.geeksforgeeks.org/bitwise-operators-in-java/" }
+      - { title: "Bitwise and bit shift operators (Oracle)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op3.html" }
 exercises:
-  - { id: w02-xor-swap, title: Swap two numbers without a temp variable (XOR) }
-  - { id: w02-reverse-array, title: Reverse an array }
-  - { id: w02-matrix-transpose, title: Matrix transpose }
-  - { id: w02-count-set-bits, title: Count set bits }
+  - id: w02-xor-swap
+    title: Swap two numbers without a temp variable (XOR)
+    level: easy
+    prompt: |
+      Write `static void swapDemo(int a, int b)` that swaps `a` and `b` using only XOR (`^`) and prints both before and after.
+      Then explain in one sentence why this breaks if you apply it to the same array slot: `arr[i] ^= arr[j]` with `i == j`.
+    example: |
+      before: a=5, b=9
+      after:  a=9, b=5
+    hints:
+      - "Three steps: `a = a ^ b; b = a ^ b; a = a ^ b;`"
+      - "`x ^ x == 0` and `x ^ 0 == x`. Trace each step with 5 (0101) and 9 (1001)."
+      - "If both refer to the same slot, the first step sets it to `x ^ x`, which is 0, and the value is lost."
+    resources:
+      - { title: "Swap two numbers without a temporary variable", url: "https://www.geeksforgeeks.org/swap-two-numbers-without-using-temporary-variable/" }
+  - id: w02-reverse-array
+    title: Reverse an array
+    level: easy
+    prompt: |
+      Write `static void reverse(int[] arr)` that reverses the array **in place**, using O(1) extra space.
+      Test it with an empty array, one element, an even length and an odd length.
+    example: |
+      [1, 2, 3, 4, 5] -> [5, 4, 3, 2, 1]
+      [7, 8]          -> [8, 7]
+      []              -> []
+    hints:
+      - "Use two indexes: `left = 0`, `right = arr.length - 1`. Swap, then move them toward each other."
+      - "Stop when `left >= right`; the middle element of an odd-length array stays put."
+      - "`Arrays.toString(arr)` prints an array nicely."
+    resources:
+      - { title: "Reverse an array", url: "https://www.geeksforgeeks.org/write-a-program-to-reverse-an-array-or-string/" }
+  - id: w02-matrix-transpose
+    title: Matrix transpose
+    level: easy
+    prompt: |
+      Write `static int[][] transpose(int[][] m)` that returns a new matrix where rows become columns.
+      It must work for non-square matrices (a 2×3 input gives a 3×2 output).
+      Bonus: for a square matrix, transpose it in place.
+    example: |
+      [[1, 2, 3],        [[1, 4],
+       [4, 5, 6]]   ->    [2, 5],
+                          [3, 6]]
+    hints:
+      - "Result dimensions: `new int[m[0].length][m.length]`."
+      - "`result[j][i] = m[i][j]`."
+      - "In-place (square only): swap `m[i][j]` with `m[j][i]` only for `j > i`, or you'll swap everything back."
+    resources:
+      - { title: "Program to find transpose of a matrix", url: "https://www.geeksforgeeks.org/program-to-find-transpose-of-a-matrix/" }
+  - id: w02-count-set-bits
+    title: Count set bits
+    level: easy
+    prompt: |
+      Write `static int countBits(int n)` that returns how many 1-bits `n` has, without using `Integer.bitCount`.
+      Write two versions: one that checks each bit with `n & 1` and `>>>`, and Brian Kernighan's version that loops once per set bit.
+      Make sure both handle negative numbers (`countBits(-1)` is 32).
+    example: |
+      countBits(0)  -> 0
+      countBits(13) -> 3    (1101)
+      countBits(-1) -> 32
+    hints:
+      - "Use `>>>` (unsigned shift), not `>>`. With `>>`, a negative number never reaches 0."
+      - "`n & (n - 1)` clears the lowest set bit. Count how many times you can do that before `n == 0`."
+      - "Check your answer against `Integer.bitCount(n)`."
+    resources:
+      - { title: "Count set bits in an integer", url: "https://www.geeksforgeeks.org/count-set-bits-in-an-integer/" }

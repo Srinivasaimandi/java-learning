@@ -1,16 +1,46 @@
 week: 10
 phase: 2
 title: Strings
+summary: Why Java strings are immutable, how the string pool works, when to reach for `StringBuilder`, and the classic string problems.
 chapters: ["Ch 18 String Handling", "Ch 19 Exploring java.lang (`StringBuilder`, `Character`, `Math`)"]
 concepts:
-  - { id: string-immutability, title: Immutability }
-  - { id: string-pool, title: The string pool }
-  - { id: string-concat-loop, title: "Why `+` in a loop is O(n²)" }
-  - { id: stringbuilder, title: "`StringBuilder`" }
+  - id: string-immutability
+    title: Immutability
+    summary: "A `String` never changes; every 'modification' (`concat`, `replace`, `toUpperCase`) returns a new object. That makes strings safe to share, cache and use as map keys."
+    resources:
+      - { title: "Why strings are immutable in Java", url: "https://www.geeksforgeeks.org/java-string-is-immutable-what-exactly-is-the-meaning/" }
+      - { title: "Strings (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/data/strings.html" }
+  - id: string-pool
+    title: The string pool
+    summary: "String literals are interned in a shared pool, so `\"hi\" == \"hi\"` is true, while `new String(\"hi\") == \"hi\"` is false. Always compare content with `equals`."
+    resources:
+      - { title: "String constant pool in Java", url: "https://www.geeksforgeeks.org/string-constant-pool-in-java/" }
+      - { title: "Difference between == and equals() in Java", url: "https://www.geeksforgeeks.org/difference-equals-method-java/" }
+  - id: string-concat-loop
+    title: "Why `+` in a loop is O(n²)"
+    summary: "Each `s += x` copies the whole string so far into a new one. Over n iterations that's 1 + 2 + … + n characters copied, which is O(n²)."
+    resources:
+      - { title: "String vs StringBuilder vs StringBuffer", url: "https://www.geeksforgeeks.org/string-vs-stringbuilder-vs-stringbuffer-in-java/" }
+  - id: stringbuilder
+    title: "`StringBuilder`"
+    summary: "A mutable, growable character buffer: `append` is amortized O(1), and it also has `insert`, `reverse` and `setCharAt`. Use it whenever you build a string in a loop."
+    resources:
+      - { title: "StringBuilder class in Java", url: "https://www.geeksforgeeks.org/stringbuilder-class-in-java-with-examples/" }
+      - { title: "The StringBuilder class (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/data/buffers.html" }
+exercises:
+  - id: w10-concat-benchmark
+    title: "Measure `+=` vs `StringBuilder`"
+    level: easy
+    prompt: |
+      Build a string of the numbers 0..n-1 joined by commas, two ways: with `s += i + ","` and with a `StringBuilder`.
+      Time both for n = 10,000, 20,000 and 40,000. When n doubles, how does each time change? Does it match O(n²) vs O(n)?
+    hints:
+      - "Use `System.nanoTime()` before and after; run each version a few times first so the JIT warms up."
+      - "If doubling n roughly quadruples the time, that's quadratic."
 problems:
-  - { id: valid-anagram, title: Valid Anagram }
-  - { id: valid-palindrome, title: Valid Palindrome }
-  - { id: longest-common-prefix, title: Longest Common Prefix }
-  - { id: string-compression, title: String Compression }
-  - { id: group-anagrams, title: Group Anagrams }
-  - { id: kmp, title: KMP pattern matching, stretch: true }
+  - { id: valid-anagram, title: Valid Anagram, level: easy, leetcode: "https://leetcode.com/problems/valid-anagram/", gfg: "https://www.geeksforgeeks.org/check-whether-two-strings-are-anagram-of-each-other/" }
+  - { id: valid-palindrome, title: Valid Palindrome, level: easy, leetcode: "https://leetcode.com/problems/valid-palindrome/", gfg: "https://www.geeksforgeeks.org/sentence-palindrome-palindrome-removing-spaces-dots-etc/" }
+  - { id: longest-common-prefix, title: Longest Common Prefix, level: easy, leetcode: "https://leetcode.com/problems/longest-common-prefix/", gfg: "https://www.geeksforgeeks.org/longest-common-prefix-using-word-by-word-matching/" }
+  - { id: string-compression, title: String Compression, level: medium, leetcode: "https://leetcode.com/problems/string-compression/", gfg: "https://www.geeksforgeeks.org/run-length-encoding/" }
+  - { id: group-anagrams, title: Group Anagrams, level: medium, leetcode: "https://leetcode.com/problems/group-anagrams/", gfg: "https://www.geeksforgeeks.org/given-a-sequence-of-words-print-all-anagrams-together/" }
+  - { id: kmp, title: KMP pattern matching, level: medium, stretch: true, leetcode: "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/", gfg: "https://www.geeksforgeeks.org/kmp-algorithm-for-pattern-searching/" }

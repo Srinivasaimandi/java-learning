@@ -1,18 +1,56 @@
 week: 22
 phase: 5
 title: Sorting and Searching
+summary: Implement the major sorting algorithms and compare them, understand stability and what `Arrays.sort` really does, and master binary search patterns.
 chapters: []
 concepts:
-  - { id: sorting-algorithms, title: "Bubble, selection, insertion, merge, quick (Lomuto/Hoare, random pivot), heap, counting and radix sort" }
-  - { id: sort-stability, title: Stability }
-  - { id: arrays-sort-internals, title: "Why `Arrays.sort` uses Dual-Pivot Quicksort for primitives but TimSort for objects" }
-  - { id: binary-search-patterns, title: "Binary search: exact match, lower/upper bound, rotated arrays, \"search on the answer\"" }
+  - id: sorting-algorithms
+    title: Comparison sorts
+    summary: "Bubble, selection and insertion sort are O(n²), though insertion is fast on nearly sorted data. Merge sort is a guaranteed O(n log n) but needs O(n) extra space; quick sort is O(n log n) on average and in place; heap sort is O(n log n) and in place but not stable."
+    resources:
+      - { title: "Sorting algorithms", url: "https://www.geeksforgeeks.org/sorting-algorithms/" }
+      - { title: "Quick sort (Lomuto and Hoare partitions)", url: "https://www.geeksforgeeks.org/quick-sort-algorithm/" }
+      - { title: "Sorting visualisation (VisuAlgo)", url: "https://visualgo.net/en/sorting" }
+  - id: non-comparison-sorts
+    title: Counting and radix sort
+    summary: "When keys are small integers, you can beat O(n log n). Counting sort is O(n + k); radix sort runs a stable counting sort once per digit."
+    resources:
+      - { title: "Counting sort", url: "https://www.geeksforgeeks.org/counting-sort/" }
+      - { title: "Radix sort", url: "https://www.geeksforgeeks.org/radix-sort/" }
+  - id: sort-stability
+    title: Stability
+    summary: "A stable sort keeps equal elements in their original order. It matters when you sort by one key after another (sort by name, then stably by department)."
+    resources:
+      - { title: "Stable and unstable sorting algorithms", url: "https://www.geeksforgeeks.org/stable-and-unstable-sorting-algorithms/" }
+  - id: arrays-sort-internals
+    title: "What `Arrays.sort` actually does"
+    summary: "For primitives, Dual-Pivot Quicksort: fast, and stability is meaningless for identical `int`s. For objects, TimSort: stable and adaptive, very fast on partly sorted data."
+    resources:
+      - { title: "Arrays.sort() in Java", url: "https://www.geeksforgeeks.org/arrays-sort-in-java/" }
+      - { title: "Arrays.sort (Java 21 API)", url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html" }
+  - id: binary-search-patterns
+    title: "Binary search: exact, lower/upper bound, rotated, and \"search on the answer\""
+    summary: "Halve the search space each step. Most bugs are off-by-one, so pick one invariant (e.g. `[lo, hi)`) and stick to it. 'Search on the answer' binary-searches the result itself when feasibility is monotonic (Koko Eating Bananas)."
+    resources:
+      - { title: "Binary search", url: "https://www.geeksforgeeks.org/binary-search/" }
+      - { title: "Lower and upper bound with binary search", url: "https://www.geeksforgeeks.org/implementing-upper_bound-and-lower_bound-in-c/" }
 exercises:
-  - { id: w22-sorts, title: "Implement and compare all the sorting algorithms above", kind: implement }
+  - id: w22-sorts
+    title: "Implement and compare all the sorting algorithms above"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement `bubble`, `selection`, `insertion`, `merge`, `quick` (Lomuto, Hoare, and random pivot), `heap`, `counting` and `radix` sort for `int[]`.
+      Benchmark each on n = 10³, 10⁴ and 10⁵ for four inputs: random, sorted, reverse-sorted and many duplicates.
+      Present the results as a table and explain the surprises (hint: quick sort with a fixed pivot on sorted input).
+    hints:
+      - "Verify every sort against `Arrays.sort` on random input before timing anything."
+      - "Skip the O(n²) sorts at 10⁵, or they'll dominate your run."
+      - "Pick a random pivot with `ThreadLocalRandom.current().nextInt(lo, hi + 1)`."
 problems:
-  - { id: search-rotated, title: Search in Rotated Sorted Array }
-  - { id: find-peak, title: Find Peak Element }
-  - { id: koko-bananas, title: Koko Eating Bananas }
-  - { id: median-two-sorted, title: Median of Two Sorted Arrays }
-  - { id: merge-intervals, title: Merge Intervals }
-  - { id: sort-colors, title: Sort Colors (Dutch national flag) }
+  - { id: search-rotated, title: Search in Rotated Sorted Array, level: medium, leetcode: "https://leetcode.com/problems/search-in-rotated-sorted-array/", gfg: "https://www.geeksforgeeks.org/search-an-element-in-a-sorted-and-pivoted-array/" }
+  - { id: find-peak, title: Find Peak Element, level: medium, leetcode: "https://leetcode.com/problems/find-peak-element/", gfg: "https://www.geeksforgeeks.org/find-a-peak-in-a-given-array/" }
+  - { id: koko-bananas, title: Koko Eating Bananas, level: medium, leetcode: "https://leetcode.com/problems/koko-eating-bananas/" }
+  - { id: median-two-sorted, title: Median of Two Sorted Arrays, level: hard, leetcode: "https://leetcode.com/problems/median-of-two-sorted-arrays/", gfg: "https://www.geeksforgeeks.org/median-of-two-sorted-arrays-of-different-sizes/" }
+  - { id: merge-intervals, title: Merge Intervals, level: medium, leetcode: "https://leetcode.com/problems/merge-intervals/", gfg: "https://www.geeksforgeeks.org/merging-intervals/" }
+  - { id: sort-colors, title: Sort Colors (Dutch national flag), level: medium, leetcode: "https://leetcode.com/problems/sort-colors/", gfg: "https://www.geeksforgeeks.org/sort-an-array-of-0s-1s-and-2s/" }

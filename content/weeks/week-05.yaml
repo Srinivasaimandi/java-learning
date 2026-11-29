@@ -1,14 +1,77 @@
 week: 5
 phase: 1
 title: Inheritance
+summary: Subclasses, overriding and dynamic dispatch, abstract classes, `final`, and the `Object` methods every class inherits.
 chapters: ["Ch 8 Inheritance"]
 concepts:
-  - { id: super, title: "`super`" }
-  - { id: overriding, title: Method overriding }
-  - { id: dynamic-dispatch, title: Dynamic method dispatch }
-  - { id: abstract-classes, title: Abstract classes }
-  - { id: final, title: "`final`" }
-  - { id: object-methods, title: "`Object` methods" }
+  - id: super
+    title: "`super`"
+    summary: "`super(...)` calls the parent constructor (and must be the first statement); `super.method()` calls the parent's version of an overridden method."
+    resources:
+      - { title: "super keyword in Java", url: "https://www.geeksforgeeks.org/super-keyword/" }
+      - { title: "Using the keyword super (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/IandI/super.html" }
+  - id: overriding
+    title: Method overriding
+    summary: "A subclass replaces an inherited method with the same signature. Always add `@Override` so the compiler catches typos. Overloading is chosen at compile time; overriding at run time."
+    resources:
+      - { title: "Overriding in Java", url: "https://www.geeksforgeeks.org/overriding-in-java/" }
+      - { title: "Overriding and hiding methods (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/IandI/override.html" }
+  - id: dynamic-dispatch
+    title: Dynamic method dispatch
+    summary: "When you call a method through a parent-type reference, the JVM runs the version for the object's actual class. This is runtime polymorphism."
+    resources:
+      - { title: "Dynamic method dispatch (runtime polymorphism)", url: "https://www.geeksforgeeks.org/dynamic-method-dispatch-runtime-polymorphism-java/" }
+  - id: abstract-classes
+    title: Abstract classes
+    summary: "An `abstract` class can't be instantiated and may declare abstract methods that subclasses must implement. Use one when related classes share state or code; use an interface when they only share a contract."
+    resources:
+      - { title: "Abstract class in Java", url: "https://www.geeksforgeeks.org/abstract-classes-in-java/" }
+      - { title: "Abstract methods and classes (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html" }
+  - id: final
+    title: "`final`"
+    summary: "A `final` variable can be assigned only once, a `final` method can't be overridden, and a `final` class can't be extended (`String` is one)."
+    resources:
+      - { title: "final keyword in Java", url: "https://www.geeksforgeeks.org/final-keyword-in-java/" }
+  - id: object-methods
+    title: "`Object` methods"
+    summary: "Every class inherits `equals`, `hashCode` and `toString`. If you override `equals`, you must override `hashCode` too, or your objects break inside a `HashMap` or `HashSet`."
+    resources:
+      - { title: "Object class in Java", url: "https://www.geeksforgeeks.org/object-class-in-java/" }
+      - { title: "equals() and hashCode() methods in Java", url: "https://www.geeksforgeeks.org/equals-hashcode-methods-java/" }
+      - { title: "Object as a superclass (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/IandI/objectclass.html" }
 exercises:
-  - { id: w05-shape-hierarchy, title: "Shape hierarchy with `area()`" }
-  - { id: w05-equals-hashcode, title: "Override `equals`/`hashCode`/`toString` correctly" }
+  - id: w05-shape-hierarchy
+    title: "Shape hierarchy with `area()`"
+    level: easy
+    prompt: |
+      Create an `abstract class Shape` with an abstract `double area()` and a concrete `describe()` that returns e.g. `Circle with area 78.54`.
+      Add `Circle`, `Rectangle` and `Square extends Rectangle`.
+      Put several shapes in a `Shape[]`, print each `describe()`, and print the total area.
+      Then answer: is `Square extends Rectangle` a good idea if `Rectangle` has `setWidth`? (Look up the Liskov substitution principle.)
+    example: |
+      Circle with area 78.54
+      Rectangle with area 12.00
+      Square with area 9.00
+      Total: 99.54
+    hints:
+      - "`describe()` can call `getClass().getSimpleName()` and `area()`. Dynamic dispatch picks the right `area()`."
+      - "`String.format(\"%.2f\", x)` rounds for display."
+  - id: w05-equals-hashcode
+    title: "Override `equals`/`hashCode`/`toString` correctly"
+    level: medium
+    prompt: |
+      Write a `Point` class with `int x, y`. Override `equals`, `hashCode` and `toString`.
+      Prove each one matters:
+      1. Without `equals`: `new Point(1,2).equals(new Point(1,2))` is false.
+      2. With `equals` but without `hashCode`: add a point to a `HashSet`, then `contains` an equal point returns false.
+      3. Mutate a point after adding it to a `HashSet`. What happens to `contains`?
+    example: |
+      Set<Point> s = new HashSet<>();
+      s.add(new Point(1, 2));
+      s.contains(new Point(1, 2)); // true only with both overrides
+    hints:
+      - "Pattern: `if (this == o) return true; if (!(o instanceof Point p)) return false; return x == p.x && y == p.y;`"
+      - "`Objects.hash(x, y)` gives a decent `hashCode`."
+      - "Part 3 is why map keys should be immutable. A `record Point(int x, int y)` gives you all three methods for free."
+    resources:
+      - { title: "equals() and hashCode() methods in Java", url: "https://www.geeksforgeeks.org/equals-hashcode-methods-java/" }

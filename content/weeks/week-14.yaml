@@ -1,21 +1,92 @@
 week: 14
 phase: 3
 title: The Collections Framework and Hashing
+summary: How `java.util` collections are organised and implemented, what really happens inside a `HashMap`, and your own hash table built two ways.
 chapters: ["Ch 20 java.util Part 1: The Collections Framework"]
 concepts:
-  - { id: collections-hierarchy, title: "`List`/`Set`/`Map`/`Queue`/`Deque` hierarchy" }
-  - { id: arraylist-vs-linkedlist, title: "`ArrayList` vs `LinkedList`" }
-  - { id: hashmap-internals, title: "`HashMap` internals (buckets, load factor, treeification)" }
-  - { id: treemap, title: "`TreeMap`" }
-  - { id: priorityqueue, title: "`PriorityQueue`" }
-  - { id: collections-arrays-utils, title: "`Collections` and `Arrays` utilities" }
-  - { id: fail-fast-iterators, title: Fail-fast iterators }
+  - id: collections-hierarchy
+    title: "`List`/`Set`/`Map`/`Queue`/`Deque` hierarchy"
+    summary: "Program to interfaces (`List<String> xs = new ArrayList<>()`) and choose the implementation for its performance. `Map` isn't a `Collection`, but its `keySet`, `values` and `entrySet` views are."
+    resources:
+      - { title: "Collections in Java", url: "https://www.geeksforgeeks.org/collections-in-java-2/" }
+      - { title: "The Collections Framework (dev.java)", url: "https://dev.java/learn/api/collections-framework/" }
+  - id: arraylist-vs-linkedlist
+    title: "`ArrayList` vs `LinkedList`"
+    summary: "`ArrayList` wins almost always: O(1) random access and cache-friendly memory. `LinkedList` only wins for frequent inserts and removes through an iterator, and in practice `ArrayDeque` beats it as a queue too."
+    resources:
+      - { title: "ArrayList vs LinkedList in Java", url: "https://www.geeksforgeeks.org/arraylist-vs-linkedlist-java/" }
+  - id: hashmap-internals
+    title: "`HashMap` internals (buckets, load factor, treeification)"
+    summary: "Keys are hashed into an array of buckets. When size exceeds capacity × 0.75 the table doubles and rehashes. A bucket with 8+ colliding entries turns into a red-black tree, so the worst case is O(log n), not O(n)."
+    resources:
+      - { title: "Internal working of HashMap in Java", url: "https://www.geeksforgeeks.org/internal-working-of-hashmap-java/" }
+      - { title: "HashMap (Java 21 API)", url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html" }
+  - id: treemap
+    title: "`TreeMap`"
+    summary: "A red-black tree keeping keys sorted: O(log n) operations plus navigation like `floorKey`, `ceilingKey`, `headMap` and `firstEntry`. Reach for it when you need order or the nearest key."
+    resources:
+      - { title: "TreeMap in Java", url: "https://www.geeksforgeeks.org/treemap-in-java/" }
+  - id: priorityqueue
+    title: "`PriorityQueue`"
+    summary: "A binary heap: `offer` and `poll` in O(log n), `peek` in O(1). Min-heap by default; pass `Comparator.reverseOrder()` for a max-heap. Iterating over it is *not* sorted."
+    resources:
+      - { title: "PriorityQueue in Java", url: "https://www.geeksforgeeks.org/priority-queue-class-in-java/" }
+  - id: collections-arrays-utils
+    title: "`Collections` and `Arrays` utilities"
+    summary: "`Arrays.sort/fill/asList/binarySearch`, `Collections.sort/reverse/unmodifiableList/frequency`, and the `List.of` / `Map.of` immutable factories save you a lot of hand-written loops."
+    resources:
+      - { title: "Collections class in Java", url: "https://www.geeksforgeeks.org/collections-class-in-java/" }
+      - { title: "Arrays class in Java", url: "https://www.geeksforgeeks.org/array-class-in-java/" }
+  - id: fail-fast-iterators
+    title: Fail-fast iterators
+    summary: "Modifying a collection while for-each-ing over it throws `ConcurrentModificationException`. Remove through `iterator.remove()` or use `removeIf` instead."
+    resources:
+      - { title: "Fail-fast and fail-safe iterators in Java", url: "https://www.geeksforgeeks.org/fail-fast-fail-safe-iterators-java/" }
+  - id: hashing
+    title: Hashing and collision handling
+    summary: "A hash function maps keys to array slots. Collisions are resolved by **separate chaining** (a list per bucket) or **open addressing** (probe for the next free slot). Both are O(1) on average with a good hash and load factor."
+    resources:
+      - { title: "Hashing data structure", url: "https://www.geeksforgeeks.org/hashing-data-structure/" }
+      - { title: "Open addressing collision handling", url: "https://www.geeksforgeeks.org/open-addressing-collision-handling-technique-in-hashing/" }
+      - { title: "Hash table visualisation (VisuAlgo)", url: "https://visualgo.net/en/hashtable" }
 exercises:
-  - { id: w14-lru-linkedhashmap, title: "Rebuild the LRU cache using `LinkedHashMap` (`removeEldestEntry`)" }
-  - { id: w14-hashmap, title: "Implement your own `HashMap<K,V>` (separate chaining, then open addressing)", kind: implement }
+  - id: w14-hashmap
+    title: "Implement your own `HashMap<K,V>` (separate chaining, then open addressing)"
+    kind: implement
+    level: hard
+    prompt: |
+      Implement `MyHashMap<K, V>` twice behind the same interface (`put`, `get`, `remove`, `containsKey`, `size`):
+      1. **Separate chaining**: an array of linked nodes; resize at load factor 0.75.
+      2. **Open addressing** with linear probing; handle `remove` with tombstones so later lookups don't stop early.
+      Support `null` values. Benchmark both against `java.util.HashMap` with 1,000,000 random `Integer` keys.
+    example: |
+      MyHashMap<String, Integer> m = new ChainingHashMap<>();
+      m.put("a", 1); m.put("b", 2); m.put("a", 3);
+      m.get("a");   // 3
+      m.size();     // 2
+    hints:
+      - "Index: `(key.hashCode() & 0x7fffffff) % table.length`, or a power-of-two length with `hash & (length - 1)`."
+      - "Spread bits like Java does: `h ^ (h >>> 16)` stops keys that differ only in their high bits from colliding."
+      - "With linear probing, a deleted slot can't simply be emptied: it might be in the middle of another key's probe chain."
+  - id: w14-lru-linkedhashmap
+    title: "Rebuild the LRU cache using `LinkedHashMap` (`removeEldestEntry`)"
+    level: easy
+    prompt: |
+      Rebuild Week 11's LRU cache in about 10 lines by extending `LinkedHashMap<K, V>` with **access order** and overriding `removeEldestEntry`.
+      Compare it to your hand-built version: what does `LinkedHashMap` do internally that matches your design?
+    example: |
+      var cache = new LruCache<Integer, String>(2);
+      cache.put(1, "a"); cache.put(2, "b");
+      cache.get(1);        // touches 1
+      cache.put(3, "c");   // evicts 2
+    hints:
+      - "Constructor: `super(capacity, 0.75f, true)`. The `true` switches to access order."
+      - "`protected boolean removeEldestEntry(Map.Entry<K,V> e) { return size() > capacity; }`"
+    resources:
+      - { title: "LinkedHashMap in Java", url: "https://www.geeksforgeeks.org/linkedhashmap-class-in-java/" }
 problems:
-  - { id: two-sum, title: Two Sum }
-  - { id: subarray-sum-k, title: Subarray Sum Equals K }
-  - { id: longest-consecutive, title: Longest Consecutive Sequence }
-  - { id: top-k-frequent, title: Top K Frequent Elements }
-  - { id: isomorphic-strings, title: Isomorphic Strings }
+  - { id: two-sum, title: Two Sum, level: easy, leetcode: "https://leetcode.com/problems/two-sum/", gfg: "https://www.geeksforgeeks.org/check-if-pair-with-given-sum-exists-in-array/" }
+  - { id: subarray-sum-k, title: Subarray Sum Equals K, level: medium, leetcode: "https://leetcode.com/problems/subarray-sum-equals-k/", gfg: "https://www.geeksforgeeks.org/number-subarrays-sum-exactly-equal-k/" }
+  - { id: longest-consecutive, title: Longest Consecutive Sequence, level: medium, leetcode: "https://leetcode.com/problems/longest-consecutive-sequence/", gfg: "https://www.geeksforgeeks.org/longest-consecutive-subsequence/" }
+  - { id: top-k-frequent, title: Top K Frequent Elements, level: medium, leetcode: "https://leetcode.com/problems/top-k-frequent-elements/", gfg: "https://www.geeksforgeeks.org/find-k-numbers-occurrences-given-array/" }
+  - { id: isomorphic-strings, title: Isomorphic Strings, level: easy, leetcode: "https://leetcode.com/problems/isomorphic-strings/", gfg: "https://www.geeksforgeeks.org/check-if-two-given-strings-are-isomorphic-to-each-other/" }

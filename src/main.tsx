@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { Roadmap } from './pages/Roadmap';
+import { Home } from './pages/Home';
 import { PhasePage } from './pages/PhasePage';
 import { WeekPage } from './pages/WeekPage';
 import { HowItWorks } from './pages/HowItWorks';
@@ -15,7 +15,7 @@ const router = createHashRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <Roadmap /> },
+      { index: true, element: <Home /> },
       { path: 'phase/:id', element: <PhasePage /> },
       { path: 'week/:n', element: <WeekPage /> },
       { path: 'how-it-works', element: <HowItWorks /> },

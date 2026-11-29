@@ -1,20 +1,58 @@
 week: 17
 phase: 4
 title: Trees and Binary Search Trees
+summary: Binary trees, every traversal (recursive and iterative), and a binary search tree with all three delete cases.
 chapters: []
 concepts:
-  - { id: bst, title: Binary search trees }
-  - { id: tree-traversals, title: "Pre/in/post-order traversal (recursive and iterative)" }
-  - { id: level-order, title: Level-order traversal }
+  - id: binary-tree
+    title: Binary trees
+    summary: "Each node has up to two children. Height, depth, leaves, full vs complete vs balanced: most tree problems are a recursive function that combines answers from the left and right subtrees."
+    resources:
+      - { title: "Introduction to binary tree", url: "https://www.geeksforgeeks.org/introduction-to-binary-tree/" }
+  - id: bst
+    title: Binary search trees
+    summary: "Everything in the left subtree is smaller, everything in the right is larger, so search, insert and delete are O(h). That's O(log n) when balanced and O(n) when you insert sorted data."
+    resources:
+      - { title: "Binary search tree", url: "https://www.geeksforgeeks.org/binary-search-tree-data-structure/" }
+      - { title: "BST visualisation (VisuAlgo)", url: "https://visualgo.net/en/bst" }
+  - id: tree-traversals
+    title: "Pre/in/post-order traversal (recursive and iterative)"
+    summary: "Pre-order (node, left, right) copies a tree; in-order visits a BST in sorted order; post-order (children first) deletes or evaluates. The iterative versions use an explicit stack."
+    resources:
+      - { title: "Tree traversals (inorder, preorder, postorder)", url: "https://www.geeksforgeeks.org/tree-traversals-inorder-preorder-and-postorder/" }
+      - { title: "Inorder traversal without recursion", url: "https://www.geeksforgeeks.org/inorder-tree-traversal-without-recursion/" }
+  - id: level-order
+    title: Level-order traversal
+    summary: "Breadth-first: visit the tree level by level using a queue. Record `queue.size()` at the start of each level to process exactly one level at a time."
+    resources:
+      - { title: "Level order traversal", url: "https://www.geeksforgeeks.org/level-order-tree-traversal/" }
 exercises:
-  - { id: w17-bst, title: "Implement a BST: insert, delete (all 3 cases), search, min/max and all traversals", kind: implement }
+  - id: w17-bst
+    title: "Implement a BST: insert, delete (all 3 cases), search, min/max and all traversals"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement `BST<T extends Comparable<T>>` with:
+      - `insert`, `contains`, `min`, `max`, `size`, `height`
+      - `delete` covering all three cases: a leaf, a node with one child, and a node with two children (replace it with its in-order successor)
+      - `preorder`, `inorder`, `postorder` (recursive **and** iterative) and `levelOrder`, each returning a `List<T>`
+      Test: insert 1..1000 in order and in random order, and compare `height()` for each.
+    example: |
+      insert 50, 30, 70, 20, 40, 60, 80
+      inorder    -> [20, 30, 40, 50, 60, 70, 80]
+      levelOrder -> [50, 30, 70, 20, 40, 60, 80]
+      delete(50); inorder -> [20, 30, 40, 60, 70, 80]
+    hints:
+      - "Recursive insert and delete are easiest when they *return* the new subtree root: `node.left = insert(node.left, value)`."
+      - "Two-child delete: copy the successor's value (the min of the right subtree) into the node, then delete that successor from the right subtree."
+      - "Iterative post-order is the hardest; two stacks make it simple."
 problems:
-  - { id: max-depth, title: Max Depth }
-  - { id: same-tree, title: Same Tree }
-  - { id: invert-tree, title: Invert Tree }
-  - { id: validate-bst, title: Validate BST }
-  - { id: lca, title: Lowest Common Ancestor }
-  - { id: level-order-traversal, title: Level Order Traversal }
-  - { id: serialize-tree, title: Serialize/Deserialize Tree }
-  - { id: kth-smallest-bst, title: Kth Smallest in BST }
-  - { id: tree-diameter, title: Diameter of a Tree }
+  - { id: max-depth, title: Max Depth, level: easy, leetcode: "https://leetcode.com/problems/maximum-depth-of-binary-tree/", gfg: "https://www.geeksforgeeks.org/find-the-maximum-depth-or-height-of-a-tree/" }
+  - { id: same-tree, title: Same Tree, level: easy, leetcode: "https://leetcode.com/problems/same-tree/", gfg: "https://www.geeksforgeeks.org/write-c-code-to-determine-if-two-trees-are-identical/" }
+  - { id: invert-tree, title: Invert Tree, level: easy, leetcode: "https://leetcode.com/problems/invert-binary-tree/", gfg: "https://www.geeksforgeeks.org/write-an-efficient-c-function-to-convert-a-tree-into-its-mirror-tree/" }
+  - { id: validate-bst, title: Validate BST, level: medium, leetcode: "https://leetcode.com/problems/validate-binary-search-tree/", gfg: "https://www.geeksforgeeks.org/a-program-to-check-if-a-binary-tree-is-bst-or-not/" }
+  - { id: lca, title: Lowest Common Ancestor, level: medium, leetcode: "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/", gfg: "https://www.geeksforgeeks.org/lowest-common-ancestor-binary-tree-set-1/" }
+  - { id: level-order-traversal, title: Level Order Traversal, level: medium, leetcode: "https://leetcode.com/problems/binary-tree-level-order-traversal/", gfg: "https://www.geeksforgeeks.org/level-order-tree-traversal/" }
+  - { id: serialize-tree, title: Serialize/Deserialize Tree, level: hard, leetcode: "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/", gfg: "https://www.geeksforgeeks.org/serialize-deserialize-binary-tree/" }
+  - { id: kth-smallest-bst, title: Kth Smallest in BST, level: medium, leetcode: "https://leetcode.com/problems/kth-smallest-element-in-a-bst/", gfg: "https://www.geeksforgeeks.org/find-k-th-smallest-element-in-bst-order-statistics-in-bst/" }
+  - { id: tree-diameter, title: Diameter of a Tree, level: easy, leetcode: "https://leetcode.com/problems/diameter-of-binary-tree/", gfg: "https://www.geeksforgeeks.org/diameter-of-a-binary-tree/" }

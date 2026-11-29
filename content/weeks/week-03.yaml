@@ -1,14 +1,104 @@
 week: 3
 phase: 0
 title: Control Statements
+summary: Branching and looping, including labeled break and continue, applied to the classic beginner problems.
 chapters: ["Ch 5 Control Statements"]
 concepts:
-  - { id: if-switch, title: "`if` and `switch`" }
-  - { id: loops, title: Loops }
-  - { id: labeled-break-continue, title: "Labeled `break` and `continue`" }
+  - id: if-switch
+    title: "`if` and `switch`"
+    summary: "`if/else` handles conditions; `switch` picks among constant values. Java 21's arrow form (`case 1 -> ...`) has no fall-through and can return a value as an expression."
+    resources:
+      - { title: "Decision making in Java (if, else, switch)", url: "https://www.geeksforgeeks.org/decision-making-javaif-else-switch-break-continue-jump/" }
+      - { title: "Switch statements in Java", url: "https://www.geeksforgeeks.org/switch-statement-in-java/" }
+  - id: loops
+    title: Loops
+    summary: "`for` when you know the count, `while` when you loop until a condition changes, `do-while` when the body must run at least once, and the enhanced `for` to read every element."
+    resources:
+      - { title: "Loops in Java", url: "https://www.geeksforgeeks.org/loops-in-java/" }
+      - { title: "The for statement (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html" }
+  - id: labeled-break-continue
+    title: "Labeled `break` and `continue`"
+    summary: "A plain `break` exits only the innermost loop. Putting a label on an outer loop (`outer:`) lets `break outer` or `continue outer` jump out of nested loops in one step."
+    resources:
+      - { title: "Break statement in Java", url: "https://www.geeksforgeeks.org/break-statement-in-java/" }
+      - { title: "Branching statements (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/branch.html" }
 exercises:
-  - { id: w03-fizzbuzz, title: FizzBuzz }
-  - { id: w03-prime-sieve, title: Prime sieve }
-  - { id: w03-patterns, title: "Print patterns (pyramid, Pascal's triangle)" }
-  - { id: w03-digit-sum, title: Digit sum }
-  - { id: w03-palindrome-number, title: Palindrome number }
+  - id: w03-fizzbuzz
+    title: FizzBuzz
+    level: easy
+    prompt: |
+      Print the numbers 1 to `n`. For multiples of 3 print `Fizz`, for multiples of 5 print `Buzz`, and for multiples of both print `FizzBuzz`.
+      Then write a second version using a switch expression on `i % 15`.
+    example: |
+      n = 15
+      1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz
+    hints:
+      - "Check the 'both' case first, or `Fizz` wins before you reach it."
+      - "A multiple of both 3 and 5 is a multiple of 15."
+    resources:
+      - { title: "Fizz Buzz implementation", url: "https://www.geeksforgeeks.org/fizz-buzz-implementation/" }
+  - id: w03-prime-sieve
+    title: Prime sieve
+    level: medium
+    prompt: |
+      Write `static List<Integer> primesUpTo(int n)` using the Sieve of Eratosthenes.
+      Then time it against a naive "check every divisor" approach for `n = 1_000_000` using `System.nanoTime()`.
+    example: |
+      primesUpTo(30) -> [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+    hints:
+      - "Use a `boolean[] composite = new boolean[n + 1]`."
+      - "For each prime `p`, mark `p*p, p*p + p, ...` as composite. Smaller multiples were already marked by smaller primes."
+      - "The outer loop only needs to go while `p * p <= n`."
+    resources:
+      - { title: "Sieve of Eratosthenes", url: "https://www.geeksforgeeks.org/sieve-of-eratosthenes/" }
+  - id: w03-patterns
+    title: "Print patterns (pyramid, Pascal's triangle)"
+    level: easy
+    prompt: |
+      Write two methods:
+      - `pyramid(int rows)` prints a centered star pyramid.
+      - `pascal(int rows)` prints Pascal's triangle, computing each row from the previous one.
+    example: |
+      pyramid(3)        pascal(5)
+        *               1
+       ***              1 1
+      *****             1 2 1
+                        1 3 3 1
+                        1 4 6 4 1
+    hints:
+      - "For row `i` (0-based) of a pyramid: `rows - i - 1` spaces, then `2*i + 1` stars."
+      - "Pascal: each inner value is the sum of the two values above it. Row edges are always 1."
+      - "Or compute in one row: `C(n, k+1) = C(n, k) * (n - k) / (k + 1)`."
+    resources:
+      - { title: "Pascal's triangle", url: "https://www.geeksforgeeks.org/pascal-triangle/" }
+      - { title: "Pyramid patterns in Java", url: "https://www.geeksforgeeks.org/programs-printing-pyramid-patterns-java/" }
+  - id: w03-digit-sum
+    title: Digit sum
+    level: easy
+    prompt: |
+      Write `static int digitSum(long n)` that returns the sum of the digits of `n`, using `% 10` and `/ 10` (no strings).
+      Handle negative input by summing the digits of its absolute value.
+    example: |
+      digitSum(12345) -> 15
+      digitSum(-907)  -> 16
+      digitSum(0)     -> 0
+    hints:
+      - "`n % 10` gives the last digit; `n / 10` drops it. Loop while `n != 0`."
+      - "`Math.abs(Long.MIN_VALUE)` is still negative! Taking the absolute value of each digit avoids that edge case."
+    resources:
+      - { title: "Sum of digits of a number", url: "https://www.geeksforgeeks.org/program-for-sum-of-the-digits-of-a-given-number/" }
+  - id: w03-palindrome-number
+    title: Palindrome number
+    level: easy
+    prompt: |
+      Write `static boolean isPalindrome(int x)` that returns true when `x` reads the same backwards, **without converting it to a String**.
+      Negative numbers are not palindromes.
+    example: |
+      121  -> true
+      -121 -> false
+      10   -> false
+    hints:
+      - "Build the reversed number: `rev = rev * 10 + x % 10`."
+      - "Reversing a large `int` can overflow. Use a `long` for `rev`, or reverse only half the digits and compare."
+    resources:
+      - { title: "Check if a number is a palindrome", url: "https://www.geeksforgeeks.org/check-if-a-number-is-palindrome/" }

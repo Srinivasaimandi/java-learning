@@ -1,19 +1,64 @@
 week: 20
 phase: 4
 title: "Graphs I: Representation and Traversal"
+summary: How to store a graph, BFS and DFS, topological sort, cycle detection, and bipartite checks. The building blocks for every graph problem.
 chapters: []
 notes: The original plan treats Weeks 20–21 as one block. It's split here into traversal (20) and weighted graphs (21).
 concepts:
-  - { id: graph-representations, title: "Adjacency matrix vs adjacency list (`List<List<Integer>>`, `Map<Integer, List<Edge>>`)" }
-  - { id: bfs, title: BFS }
-  - { id: dfs, title: DFS }
-  - { id: topological-sort, title: "Topological sort (Kahn's algorithm and DFS)" }
-  - { id: cycle-detection, title: Cycle detection (directed and undirected) }
-  - { id: bipartite, title: Bipartite check }
+  - id: graph-representations
+    title: "Adjacency matrix vs adjacency list"
+    summary: "A matrix is O(V²) memory with an O(1) edge check; a list (`List<List<Integer>>`, or `Map<Integer, List<Edge>>` for weights) is O(V + E) and the right default for sparse graphs."
+    resources:
+      - { title: "Graph and its representations", url: "https://www.geeksforgeeks.org/graph-and-its-representations/" }
+      - { title: "Graph structures visualisation (VisuAlgo)", url: "https://visualgo.net/en/graphds" }
+  - id: bfs
+    title: BFS
+    summary: "Explore layer by layer with a queue, marking nodes visited when you *enqueue* them. In an unweighted graph BFS finds shortest paths. Grids are graphs too: neighbours are up, down, left and right."
+    resources:
+      - { title: "Breadth first search (BFS) for a graph", url: "https://www.geeksforgeeks.org/breadth-first-search-or-bfs-for-a-graph/" }
+      - { title: "DFS and BFS visualisation (VisuAlgo)", url: "https://visualgo.net/en/dfsbfs" }
+  - id: dfs
+    title: DFS
+    summary: "Go as deep as possible before backtracking, with recursion or an explicit stack. Use it for connected components, flood fill, cycle detection and topological order."
+    resources:
+      - { title: "Depth first search (DFS) for a graph", url: "https://www.geeksforgeeks.org/depth-first-search-or-dfs-for-a-graph/" }
+  - id: topological-sort
+    title: "Topological sort (Kahn's algorithm and DFS)"
+    summary: "An ordering of a DAG where every edge points forward, which is what dependency resolution needs. Kahn's algorithm repeatedly removes nodes with in-degree 0; if any nodes are left over, the graph has a cycle."
+    resources:
+      - { title: "Topological sorting", url: "https://www.geeksforgeeks.org/topological-sorting/" }
+      - { title: "Kahn's algorithm for topological sorting", url: "https://www.geeksforgeeks.org/topological-sorting-indegree-based-solution/" }
+  - id: cycle-detection
+    title: Cycle detection (directed and undirected)
+    summary: "Undirected: a visited neighbour that isn't your parent means a cycle (or use union-find). Directed: track nodes 'on the current DFS path'. Reaching one of those again is a back edge, so there's a cycle."
+    resources:
+      - { title: "Detect cycle in a directed graph", url: "https://www.geeksforgeeks.org/detect-cycle-in-a-graph/" }
+      - { title: "Detect cycle in an undirected graph", url: "https://www.geeksforgeeks.org/detect-cycle-undirected-graph/" }
+  - id: bipartite
+    title: Bipartite check
+    summary: "Can the nodes be split into two groups with every edge going across? Two-colour the graph with BFS or DFS; if an edge connects two nodes of the same colour, it can't."
+    resources:
+      - { title: "Check whether a given graph is bipartite", url: "https://www.geeksforgeeks.org/bipartite-graph/" }
+exercises:
+  - id: w20-graph-class
+    title: Build a reusable `Graph` class
+    kind: implement
+    level: medium
+    prompt: |
+      Write `Graph(int n, boolean directed)` with `addEdge(u, v)`, `neighbors(u)`, and:
+      - `List<Integer> bfsOrder(int start)` and `int[] shortestHops(int start)` (-1 for unreachable)
+      - `List<Integer> dfsOrder(int start)`, recursive and iterative
+      - `List<List<Integer>> components()` (undirected)
+      - `Optional<List<Integer>> topoSort()` (Kahn's), empty if there's a cycle
+      - `boolean isBipartite()`
+      You'll reuse this for the rest of Phase 4 and the checkpoint project.
+    hints:
+      - "Grid problems don't need this class: treat `(r, c)` as a node and generate the neighbours with `int[][] DIRS = {{1,0},{-1,0},{0,1},{0,-1}}`."
+      - "Iterative DFS with a stack visits neighbours in reverse order. Push them reversed if you need to match the recursive order."
 problems:
-  - { id: number-of-islands, title: Number of Islands }
-  - { id: clone-graph, title: Clone Graph }
-  - { id: course-schedule, title: Course Schedule I & II }
-  - { id: rotting-oranges, title: Rotting Oranges }
-  - { id: pacific-atlantic, title: Pacific Atlantic Water Flow }
-  - { id: word-ladder, title: Word Ladder }
+  - { id: number-of-islands, title: Number of Islands, level: medium, leetcode: "https://leetcode.com/problems/number-of-islands/", gfg: "https://www.geeksforgeeks.org/find-the-number-of-islands-using-dfs/" }
+  - { id: clone-graph, title: Clone Graph, level: medium, leetcode: "https://leetcode.com/problems/clone-graph/", gfg: "https://www.geeksforgeeks.org/clone-an-undirected-graph/" }
+  - { id: course-schedule, title: Course Schedule I & II, level: medium, leetcode: "https://leetcode.com/problems/course-schedule/", gfg: "https://www.geeksforgeeks.org/find-whether-it-is-possible-to-finish-all-tasks-or-not-from-given-dependencies/" }
+  - { id: rotting-oranges, title: Rotting Oranges, level: medium, leetcode: "https://leetcode.com/problems/rotting-oranges/", gfg: "https://www.geeksforgeeks.org/minimum-time-required-so-that-all-oranges-become-rotten/" }
+  - { id: pacific-atlantic, title: Pacific Atlantic Water Flow, level: medium, leetcode: "https://leetcode.com/problems/pacific-atlantic-water-flow/" }
+  - { id: word-ladder, title: Word Ladder, level: hard, leetcode: "https://leetcode.com/problems/word-ladder/", gfg: "https://www.geeksforgeeks.org/word-ladder-length-of-shortest-chain-to-reach-a-target-word/" }

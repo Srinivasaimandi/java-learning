@@ -1,19 +1,16 @@
 import { Fragment } from 'react';
 
-/** Renders the small subset of Markdown used in content: `code` and **bold**. */
+/** Renders the inline Markdown used in content: `code`, **bold** and *italic*. */
 export function Inline({ text }: { text: string }) {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g);
   return (
     <>
-      {parts.map((p, i) =>
-        p.startsWith('`') && p.endsWith('`') && p.length > 1 ? (
-          <code key={i}>{p.slice(1, -1)}</code>
-        ) : p.startsWith('**') && p.endsWith('**') && p.length > 3 ? (
-          <strong key={i}>{p.slice(2, -2)}</strong>
-        ) : (
-          <Fragment key={i}>{p}</Fragment>
-        ),
-      )}
+      {parts.map((p, i) => {
+        if (p.length > 1 && p.startsWith('`') && p.endsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
+        if (p.length > 3 && p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>;
+        if (p.length > 2 && p.startsWith('*') && p.endsWith('*')) return <em key={i}>{p.slice(1, -1)}</em>;
+        return <Fragment key={i}>{p}</Fragment>;
+      })}
     </>
   );
 }

@@ -1,13 +1,58 @@
 week: 15
 phase: 3
 title: Lambdas and Streams
+summary: Functions as values, method references, `Optional`, and the Stream API, including when *not* to use parallel streams.
 chapters: ["Ch 15 Lambda Expressions", "Ch 30 The Stream API"]
 concepts:
-  - { id: functional-interfaces, title: Functional interfaces }
-  - { id: method-references, title: Method references }
-  - { id: optional, title: "`Optional`" }
-  - { id: map-filter-reduce, title: "`map`/`filter`/`reduce`" }
-  - { id: grouping-by, title: "`Collectors.groupingBy`" }
-  - { id: parallel-streams, title: Parallel streams and their pitfalls }
+  - id: functional-interfaces
+    title: Functional interfaces
+    summary: "Any interface with exactly one abstract method can be implemented by a lambda. The `java.util.function` package gives you the common ones: `Function`, `Predicate`, `Supplier`, `Consumer`, `BiFunction`."
+    resources:
+      - { title: "Functional interfaces in Java", url: "https://www.geeksforgeeks.org/functional-interfaces-java/" }
+      - { title: "Lambda expressions (dev.java)", url: "https://dev.java/learn/lambdas/" }
+  - id: method-references
+    title: Method references
+    summary: "`String::length`, `System.out::println` and `ArrayList::new` are shorthand for lambdas that just call one method. Use them when they read more clearly than the lambda."
+    resources:
+      - { title: "Method references in Java", url: "https://www.geeksforgeeks.org/method-references-in-java-with-examples/" }
+      - { title: "Method references (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/methodreferences.html" }
+  - id: optional
+    title: "`Optional`"
+    summary: "A return type that says 'there might be no value'. Chain `map`, `filter` and `orElse` instead of null checks. Don't use it for fields or parameters, and never call `get()` without checking."
+    resources:
+      - { title: "Optional class in Java", url: "https://www.geeksforgeeks.org/java-8-optional-class/" }
+  - id: map-filter-reduce
+    title: "`map`/`filter`/`reduce`"
+    summary: "A stream is a lazy pipeline: a source, intermediate operations (`filter`, `map`, `sorted`) that build it up, and one terminal operation (`collect`, `reduce`, `count`) that runs it. Streams can be consumed only once."
+    resources:
+      - { title: "Stream in Java", url: "https://www.geeksforgeeks.org/stream-in-java/" }
+      - { title: "The Stream API (dev.java)", url: "https://dev.java/learn/api/streams/" }
+  - id: grouping-by
+    title: "`Collectors.groupingBy`"
+    summary: "`groupingBy(classifier, downstream)` builds a `Map` of groups, and the downstream collector (`counting()`, `mapping()`, `summingInt()`) decides what each group holds. It's SQL's GROUP BY for collections."
+    resources:
+      - { title: "Collectors groupingBy() in Java", url: "https://www.geeksforgeeks.org/collectors-groupingby-method-in-java-with-examples/" }
+  - id: parallel-streams
+    title: Parallel streams and their pitfalls
+    summary: "`.parallel()` splits work across the common ForkJoinPool. It only pays off for large, CPU-bound, easily split data with no shared mutable state. Small lists or `LinkedList` sources are often *slower*."
+    resources:
+      - { title: "Parallel vs sequential stream in Java", url: "https://www.geeksforgeeks.org/parallel-vs-sequential-stream-in-java/" }
+      - { title: "Parallelism (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/collections/streams/parallelism.html" }
 exercises:
-  - { id: w15-streams-rewrite, title: "Rewrite five earlier loop-based solutions as streams, and compare readability and speed" }
+  - id: w15-streams-rewrite
+    title: "Rewrite five earlier loop-based solutions as streams, and compare readability and speed"
+    level: medium
+    prompt: |
+      Pick five earlier solutions (suggestions: sum of digits, count set bits over a range, Group Anagrams, Top K Frequent, FizzBuzz) and rewrite each as a stream pipeline.
+      For each, record:
+      - lines of code before and after
+      - which version you find easier to read, and why
+      - the time for a large input (sequential, then with `.parallel()`)
+    example: |
+      // Group Anagrams with streams
+      Map<String, List<String>> groups = words.stream()
+          .collect(Collectors.groupingBy(w -> sorted(w)));
+    hints:
+      - "`IntStream.rangeClosed(1, n)` replaces a counting `for` loop."
+      - "Top K: `counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(k)`"
+      - "Not everything should be a stream. If the stream version needs mutable state from outside the lambda, keep the loop."

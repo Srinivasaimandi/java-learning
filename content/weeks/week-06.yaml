@@ -1,10 +1,55 @@
 week: 6
 phase: 1
 title: Packages and Interfaces
+summary: Contracts with interfaces (including default, static and private methods), ordering with `Comparable` and `Comparator`, and packages.
 chapters: ["Ch 9 Packages & Interfaces"]
 concepts:
-  - { id: interface-methods, title: "Default, static and private interface methods" }
-  - { id: packages, title: Packages }
+  - id: interface-methods
+    title: "Interfaces: default, static and private methods"
+    summary: "An interface declares what a type can do. Default methods add behaviour without breaking implementers, static methods are helpers, and private methods share code between defaults. A class can implement many interfaces."
+    resources:
+      - { title: "Interfaces in Java", url: "https://www.geeksforgeeks.org/interfaces-in-java/" }
+      - { title: "Default methods in Java 8", url: "https://www.geeksforgeeks.org/default-methods-java/" }
+      - { title: "Default methods (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html" }
+  - id: comparable-comparator
+    title: "`Comparable` and `Comparator`"
+    summary: "`Comparable` defines a class's one natural order (`compareTo`). A `Comparator` is an external order you can swap or chain: `Comparator.comparing(Student::gpa).reversed().thenComparing(Student::name)`."
+    resources:
+      - { title: "Comparable vs Comparator in Java", url: "https://www.geeksforgeeks.org/comparable-vs-comparator-in-java/" }
+      - { title: "Object ordering (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/collections/interfaces/order.html" }
+  - id: packages
+    title: Packages
+    summary: "Packages group classes into namespaces that match the folder layout (`com.example.bank` → `com/example/bank/`). Package-private members are visible only inside the same package."
+    resources:
+      - { title: "Packages in Java", url: "https://www.geeksforgeeks.org/packages-in-java/" }
+      - { title: "Creating and using packages (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/package/packages.html" }
 exercises:
-  - { id: w06-student-comparators, title: "`Comparable` and `Comparator` on a `Student` class" }
-  - { id: w06-payment-method, title: "A plugin-style `PaymentMethod` interface" }
+  - id: w06-student-comparators
+    title: "`Comparable` and `Comparator` on a `Student` class"
+    level: easy
+    prompt: |
+      Create `Student(String name, int id, double gpa)` implementing `Comparable<Student>`, with the natural order by `id`.
+      Sort a list of students:
+      1. naturally (`Collections.sort`)
+      2. by GPA, highest first
+      3. by GPA highest first, then by name A→Z on ties, built from `Comparator.comparing(...)` chains, not a hand-written `compare`
+    example: |
+      by id:        [1 Ana 3.9, 2 Ben 3.5, 3 Cy 3.9]
+      by gpa desc:  [Ana 3.9, Cy 3.9, Ben 3.5]
+    hints:
+      - "Use `Integer.compare(a, b)`, not `a - b`. Subtraction overflows for large values."
+      - "`Comparator.comparingDouble(Student::gpa).reversed().thenComparing(Student::name)`"
+  - id: w06-payment-method
+    title: "A plugin-style `PaymentMethod` interface"
+    level: medium
+    prompt: |
+      Design an interface `PaymentMethod` with `String name()`, `boolean pay(long cents)`, and a **default** method `payAll(long... amounts)` that calls `pay` for each amount and stops at the first failure.
+      Implement `CardPayment` (fails above a limit) and `WalletPayment` (fails when the balance runs out).
+      Add a **static** factory `PaymentMethod.of(String type)` that returns the right implementation.
+      Checkout code must only ever see `PaymentMethod`.
+    example: |
+      PaymentMethod p = PaymentMethod.of("wallet");
+      p.payAll(500, 300, 900); // pays 500 and 300, fails on 900
+    hints:
+      - "A switch expression fits the factory: `return switch (type) { case \"card\" -> new CardPayment(...); ... };`"
+      - "Ask yourself: what would you change to add `UpiPayment`? Ideally, one new class and one line in the factory."

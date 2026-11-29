@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { phases } from '../lib/content';
 import { exportProgress, importProgress, resetProgress } from '../lib/progress';
 import { ProgressBar } from '../components/ProgressBar';
 import { useStats } from '../lib/useStats';
 
 export function ProgressPage() {
-  const { overall } = useStats();
+  const { overall, phaseWeeks } = useStats();
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
 
@@ -27,31 +29,45 @@ export function ProgressPage() {
   };
 
   return (
-    <>
+    <div className="page">
+      <div className="eyebrow">You</div>
       <h1>Progress</h1>
-      <div className="stat-grid">
-        <div className="stat"><span className="label">Weeks completed</span><ProgressBar {...overall.weeks} /></div>
-        <div className="stat"><span className="label">Exercises and problems</span><ProgressBar {...overall.items} /></div>
-        <div className="stat"><span className="label">Checkpoints</span><ProgressBar {...overall.checkpoints} /></div>
+      <div className="stat-cards">
+        <div className="stat-card"><span className="label">Weeks completed</span><ProgressBar {...overall.weeks} /></div>
+        <div className="stat-card"><span className="label">Exercises & problems</span><ProgressBar {...overall.items} /></div>
+        <div className="stat-card"><span className="label">Checkpoints</span><ProgressBar {...overall.checkpoints} /></div>
       </div>
 
-      <section>
-        <h2>Back up your progress</h2>
-        <p>Progress is stored in this browser only. Export it to move it to another device or keep a backup.</p>
-        <div className="button-row">
-          <button className="button" onClick={download}>Export JSON</button>
-          <button className="button secondary" onClick={() => fileInput.current?.click()}>Import JSON</button>
-          <input ref={fileInput} type="file" accept="application/json" hidden
-            onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-          <button className="button danger" onClick={() => {
-            if (confirm('Clear all progress in this browser? This cannot be undone.')) {
-              resetProgress();
-              setMessage('Progress cleared.');
-            }
-          }}>Reset</button>
-        </div>
-        {message && <p role="status">{message}</p>}
-      </section>
-    </>
+      <h2>By phase</h2>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th style={{ width: '45%' }}>Weeks completed</th></tr></thead>
+          <tbody>
+            {phases.map((p) => (
+              <tr key={p.id}>
+                <td><Link to={`/phase/${p.id}`}>{p.id}. {p.title}</Link></td>
+                <td><ProgressBar {...phaseWeeks(p)} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Back up your progress</h2>
+      <p className="section-sub">Progress is stored in this browser only. Export it to move it to another device or keep a backup.</p>
+      <div className="btn-row">
+        <button className="btn btn-primary" onClick={download}>Export JSON</button>
+        <button className="btn" onClick={() => fileInput.current?.click()}>Import JSON</button>
+        <input ref={fileInput} type="file" accept="application/json" hidden
+          onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+        <button className="btn btn-danger" onClick={() => {
+          if (confirm('Clear all progress in this browser? This cannot be undone.')) {
+            resetProgress();
+            setMessage('Progress cleared.');
+          }
+        }}>Reset</button>
+      </div>
+      {message && <p role="status" className="section-sub" style={{ marginTop: 12 }}>{message}</p>}
+    </div>
   );
 }

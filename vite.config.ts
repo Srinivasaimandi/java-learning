@@ -7,6 +7,8 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // The bundle carries all 26 weeks of course content (~160 kB gzipped).
+  build: { chunkSizeWarningLimit: 800 },
   test: {
     environment: 'node',
   },

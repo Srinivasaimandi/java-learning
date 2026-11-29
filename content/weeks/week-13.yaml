@@ -1,17 +1,56 @@
 week: 13
 phase: 2
 title: Recursion and Backtracking
+summary: Think in recursion trees, then use the choose / explore / un-choose template to generate subsets, permutations and puzzle solutions.
 chapters: []
 concepts:
-  - { id: call-stack, title: The call stack }
-  - { id: base-cases, title: Base cases }
-  - { id: recursion-trees, title: Recursion trees }
-  - { id: backtracking-template, title: "The \"choose / explore / un-choose\" backtracking template" }
+  - id: call-stack
+    title: The call stack
+    summary: "Every method call pushes a frame holding its parameters and locals; returning pops it. Recursion depth is bounded by stack size (try `-Xss` to change it), which is why deep recursion throws `StackOverflowError`."
+    resources:
+      - { title: "Recursion and the call stack", url: "https://www.geeksforgeeks.org/introduction-to-recursion-2/" }
+      - { title: "Recursion visualisation (VisuAlgo)", url: "https://visualgo.net/en/recursion" }
+  - id: base-cases
+    title: Base cases
+    summary: "The input small enough to answer directly. Missing or unreachable base cases cause infinite recursion. Check that every recursive call moves toward one."
+    resources:
+      - { title: "Recursive functions", url: "https://www.geeksforgeeks.org/recursive-functions/" }
+  - id: recursion-trees
+    title: Recursion trees
+    summary: "Draw each call as a node with its sub-calls as children. Counting the nodes gives the time complexity; the tree's height gives the stack space."
+    resources:
+      - { title: "Recursion tree method for solving recurrences", url: "https://www.geeksforgeeks.org/how-to-solve-time-complexity-recurrence-relations-using-recursion-tree-method/" }
+  - id: backtracking-template
+    title: "The \"choose / explore / un-choose\" backtracking template"
+    summary: "Build a solution step by step: choose an option, recurse to explore it, then undo the choice before trying the next one. Prune branches that can't lead to a valid answer."
+    resources:
+      - { title: "Introduction to backtracking", url: "https://www.geeksforgeeks.org/introduction-to-backtracking-2/" }
+exercises:
+  - id: w13-backtracking-template
+    title: Write the backtracking template once, reuse it everywhere
+    level: medium
+    prompt: |
+      Write a generic skeleton and use it for **Subsets** and **Permutations** before you attempt the problems below:
+      ```
+      void backtrack(State state, List<Result> out) {
+          if (isComplete(state)) { out.add(copyOf(state)); return; }
+          for (Choice c : choices(state)) {
+              if (!valid(state, c)) continue;   // prune
+              apply(state, c);                  // choose
+              backtrack(state, out);            // explore
+              undo(state, c);                   // un-choose
+          }
+      }
+      ```
+      For each problem you solve this week, write down what `State`, `choices`, `valid` and `isComplete` are.
+    hints:
+      - "Always add a *copy* of the current path (`new ArrayList<>(path)`), not the list you keep mutating."
+      - "Subsets of n items: 2ⁿ results. Permutations: n! results. Your running time can't be better than the output size."
 problems:
-  - { id: subsets, title: Subsets }
-  - { id: permutations, title: Permutations }
-  - { id: combination-sum, title: Combination Sum }
-  - { id: n-queens, title: N-Queens }
-  - { id: sudoku-solver, title: Sudoku Solver }
-  - { id: word-search, title: Word Search }
-  - { id: tower-of-hanoi, title: Tower of Hanoi }
+  - { id: subsets, title: Subsets, level: medium, leetcode: "https://leetcode.com/problems/subsets/", gfg: "https://www.geeksforgeeks.org/backtracking-to-find-all-subsets/" }
+  - { id: permutations, title: Permutations, level: medium, leetcode: "https://leetcode.com/problems/permutations/", gfg: "https://www.geeksforgeeks.org/write-a-c-program-to-print-all-permutations-of-a-given-string/" }
+  - { id: combination-sum, title: Combination Sum, level: medium, leetcode: "https://leetcode.com/problems/combination-sum/", gfg: "https://www.geeksforgeeks.org/combinational-sum/" }
+  - { id: n-queens, title: N-Queens, level: hard, leetcode: "https://leetcode.com/problems/n-queens/", gfg: "https://www.geeksforgeeks.org/n-queen-problem-backtracking-3/" }
+  - { id: sudoku-solver, title: Sudoku Solver, level: hard, leetcode: "https://leetcode.com/problems/sudoku-solver/", gfg: "https://www.geeksforgeeks.org/sudoku-backtracking-7/" }
+  - { id: word-search, title: Word Search, level: medium, leetcode: "https://leetcode.com/problems/word-search/" }
+  - { id: tower-of-hanoi, title: Tower of Hanoi, level: easy, gfg: "https://www.geeksforgeeks.org/c-program-for-tower-of-hanoi/" }

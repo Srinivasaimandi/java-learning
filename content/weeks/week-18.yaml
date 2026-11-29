@@ -1,17 +1,55 @@
 week: 18
 phase: 4
 title: Heaps and Balanced Trees
+summary: Binary heaps from scratch (with O(n) heapify), AVL rotations, and why `TreeMap` is a red-black tree.
 chapters: []
 concepts:
-  - { id: binary-heap, title: "Binary heap (sift up/down, O(n) heapify)" }
-  - { id: avl-trees, title: AVL rotations }
-  - { id: red-black-trees, title: "Red-black trees (conceptually; `TreeMap` is one)" }
+  - id: binary-heap
+    title: "Binary heap (sift up/down, O(n) heapify)"
+    summary: "A complete binary tree stored in an array: the children of `i` are `2i+1` and `2i+2`. Insert sifts up and remove-min sifts down, both O(log n). Building a heap bottom-up is O(n), not O(n log n)."
+    resources:
+      - { title: "Binary heap", url: "https://www.geeksforgeeks.org/binary-heap/" }
+      - { title: "Time complexity of building a heap", url: "https://www.geeksforgeeks.org/time-complexity-of-building-a-heap/" }
+      - { title: "Heap visualisation (VisuAlgo)", url: "https://visualgo.net/en/heap" }
+  - id: avl-trees
+    title: AVL rotations
+    summary: "An AVL tree keeps every node's left and right subtree heights within 1 of each other. After an insert, at most two rotations (LL, RR, LR, RL) restore balance, which guarantees O(log n) height."
+    resources:
+      - { title: "AVL tree insertion", url: "https://www.geeksforgeeks.org/insertion-in-an-avl-tree/" }
+      - { title: "AVL tree visualisation (VisuAlgo)", url: "https://visualgo.net/en/bst" }
+  - id: red-black-trees
+    title: "Red-black trees (conceptually; `TreeMap` is one)"
+    summary: "A looser balance rule (colour invariants) than AVL: lookups are slightly slower but inserts and deletes need fewer rotations. That's why `TreeMap`, `TreeSet` and the tree bins inside `HashMap` use it."
+    resources:
+      - { title: "Introduction to red-black trees", url: "https://www.geeksforgeeks.org/introduction-to-red-black-tree/" }
 exercises:
-  - { id: w18-min-heap, title: "Implement a binary min-heap", kind: implement }
-  - { id: w18-avl, title: "Implement AVL rotations", kind: implement }
+  - id: w18-min-heap
+    title: "Implement a binary min-heap"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement `MinHeap<T extends Comparable<T>>` on a resizing array: `offer`, `poll`, `peek`, `size`, and a constructor that builds a heap from a collection in **O(n)** (bottom-up heapify).
+      Then use it for heap sort, and check it matches `Arrays.sort` on 100,000 random numbers.
+    example: |
+      var h = new MinHeap<>(List.of(5, 3, 8, 1, 9, 2));
+      h.poll(); h.poll(); h.poll();   // 1, 2, 3
+    hints:
+      - "Parent of `i` is `(i - 1) / 2`."
+      - "Bottom-up heapify: call `siftDown(i)` for `i` from `size/2 - 1` down to 0. The leaves are already heaps."
+      - "`poll`: move the last element to the root, shrink the size, then sift down."
+  - id: w18-avl
+    title: "Implement AVL rotations"
+    kind: implement
+    level: hard
+    prompt: |
+      Extend your Week 17 BST into an AVL tree: store `height` in each node, compute the balance factor after each insert, and apply the right rotation(s).
+      Insert 1..1000 in sorted order and confirm `height()` stays around `1.44 * log2(n)` (about 15), not 1000.
+    hints:
+      - "Write `rotateLeft` and `rotateRight` first; LR is `rotateLeft(child)` then `rotateRight(node)`."
+      - "Update heights bottom-up: the rotated child first, then the new subtree root."
 problems:
-  - { id: kth-largest, title: Kth Largest Element }
-  - { id: merge-k-sorted, title: Merge K Sorted Lists }
-  - { id: median-data-stream, title: Find Median from Data Stream (two heaps) }
-  - { id: task-scheduler, title: Task Scheduler }
-  - { id: k-closest-points, title: K Closest Points }
+  - { id: kth-largest, title: Kth Largest Element, level: medium, leetcode: "https://leetcode.com/problems/kth-largest-element-in-an-array/", gfg: "https://www.geeksforgeeks.org/kth-smallestlargest-element-unsorted-array/" }
+  - { id: merge-k-sorted, title: Merge K Sorted Lists, level: hard, leetcode: "https://leetcode.com/problems/merge-k-sorted-lists/", gfg: "https://www.geeksforgeeks.org/merge-k-sorted-linked-lists/" }
+  - { id: median-data-stream, title: Find Median from Data Stream (two heaps), level: hard, leetcode: "https://leetcode.com/problems/find-median-from-data-stream/", gfg: "https://www.geeksforgeeks.org/median-of-stream-of-integers-running-integers/" }
+  - { id: task-scheduler, title: Task Scheduler, level: medium, leetcode: "https://leetcode.com/problems/task-scheduler/" }
+  - { id: k-closest-points, title: K Closest Points, level: medium, leetcode: "https://leetcode.com/problems/k-closest-points-to-origin/", gfg: "https://www.geeksforgeeks.org/find-k-closest-points-to-the-origin/" }

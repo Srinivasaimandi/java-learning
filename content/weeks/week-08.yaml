@@ -1,13 +1,71 @@
 week: 8
 phase: 1
 title: Generics
+summary: Type-safe reusable code with generic classes and methods, bounded types, wildcards (PECS), and what type erasure means at run time.
 chapters: ["Ch 14 Generics"]
 concepts:
-  - { id: generic-classes-methods, title: Generic classes and methods }
-  - { id: bounded-types, title: Bounded types }
-  - { id: wildcards, title: "Wildcards (`? extends` / `? super`)" }
-  - { id: type-erasure, title: Type erasure }
+  - id: generic-classes-methods
+    title: Generic classes and methods
+    summary: "Type parameters (`class Box<T>`, `<T> T first(List<T>)`) let one implementation work for many types while the compiler still checks them, with no casts at the call site."
+    resources:
+      - { title: "Generics in Java", url: "https://www.geeksforgeeks.org/generics-in-java/" }
+      - { title: "Generics (dev.java)", url: "https://dev.java/learn/generics/" }
+  - id: bounded-types
+    title: Bounded types
+    summary: "`<T extends Comparable<T>>` restricts `T` to types that can be compared, which is what lets you call `compareTo` inside a generic `max` or a sorted structure."
+    resources:
+      - { title: "Bounded types with generics in Java", url: "https://www.geeksforgeeks.org/bounded-types-generics-java/" }
+      - { title: "Bounded type parameters (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/generics/bounded.html" }
+  - id: wildcards
+    title: "Wildcards (`? extends` / `? super`)"
+    summary: "PECS: **P**roducer `extends`, **C**onsumer `super`. Read from a `List<? extends Number>`; write into a `List<? super Integer>`. `List<Integer>` is *not* a `List<Number>`."
+    resources:
+      - { title: "Wildcards in Java", url: "https://www.geeksforgeeks.org/wildcards-in-java/" }
+      - { title: "Wildcards (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/generics/wildcards.html" }
+  - id: type-erasure
+    title: Type erasure
+    summary: "Generic types exist only at compile time. At run time `List<String>` and `List<Integer>` are both just `List`, which is why you can't write `new T[]` or check `instanceof List<String>`."
+    resources:
+      - { title: "Type erasure in Java", url: "https://www.geeksforgeeks.org/type-erasure-java/" }
+      - { title: "Type erasure (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/generics/erasure.html" }
 exercises:
-  - { id: w08-pair, title: "Generic `Pair<K,V>`" }
-  - { id: w08-box, title: "Generic `Box<T extends Comparable<T>>`" }
-  - { id: w08-max, title: "A `max(List<? extends T>)` method" }
+  - id: w08-pair
+    title: "Generic `Pair<K,V>`"
+    level: easy
+    prompt: |
+      Write an immutable `Pair<K, V>` with `first()`, `second()`, `equals`, `hashCode` and `toString`.
+      Add a generic method `<K, V> Pair<V, K> swap()` and a static factory `Pair.of(k, v)` so callers don't repeat the types.
+    example: |
+      var p = Pair.of("age", 30);   // Pair<String, Integer>
+      p.swap();                    // (30, age)
+    hints:
+      - "A `record Pair<K, V>(K first, V second)` gets you most of this in one line. Try writing it by hand first, then compare."
+      - "Static factory: `static <K, V> Pair<K, V> of(K k, V v) { return new Pair<>(k, v); }`"
+  - id: w08-box
+    title: "Generic `Box<T extends Comparable<T>>`"
+    level: easy
+    prompt: |
+      Write `Box<T extends Comparable<T>>` holding one value, with `boolean isBiggerThan(Box<T> other)`.
+      Show that `Box<String>` and `Box<Integer>` compile but `Box<Object>` does not, and explain why.
+    example: |
+      new Box<>(5).isBiggerThan(new Box<>(3))       // true
+      new Box<>("apple").isBiggerThan(new Box<>("b")) // false
+    hints:
+      - "`value.compareTo(other.value) > 0`"
+      - "`Object` doesn't implement `Comparable`, so it fails the bound."
+  - id: w08-max
+    title: "A `max(List<? extends T>)` method"
+    level: medium
+    prompt: |
+      Write `static <T extends Comparable<? super T>> T max(List<? extends T> list)` that returns the largest element and throws `NoSuchElementException` for an empty list.
+      Then write `static void addNumbers(List<? super Integer> sink, int n)` that adds 1..n.
+      Show that `addNumbers` accepts a `List<Number>` and a `List<Object>`, and that `max` works on a `List<Integer>`.
+    example: |
+      max(List.of(3, 9, 2))        -> 9
+      List<Number> nums = new ArrayList<>();
+      addNumbers(nums, 3);         // nums = [1, 2, 3]
+    hints:
+      - "Why `Comparable<? super T>`? So it works for a class that inherits `compareTo` from its parent."
+      - "PECS: `max` only reads from the list (producer → `extends`), `addNumbers` only writes (consumer → `super`)."
+    resources:
+      - { title: "Wildcards in Java", url: "https://www.geeksforgeeks.org/wildcards-in-java/" }

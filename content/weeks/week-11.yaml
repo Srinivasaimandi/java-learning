@@ -1,18 +1,54 @@
 week: 11
 phase: 2
 title: Linked Lists
+summary: Build singly, doubly and circular linked lists from scratch, make them iterable, and master pointer manipulation.
 chapters: []
 concepts:
-  - { id: singly-linked-list, title: Singly linked lists }
-  - { id: doubly-linked-list, title: Doubly linked lists }
-  - { id: circular-linked-list, title: Circular linked lists }
-  - { id: iterable-iterator, title: "`Iterable<T>` and `Iterator`" }
+  - id: singly-linked-list
+    title: Singly linked lists
+    summary: "Nodes hold a value and a `next` reference. O(1) insert/remove at the head, O(n) to find anything. A dummy (sentinel) head node removes most special cases."
+    resources:
+      - { title: "Singly linked list tutorial", url: "https://www.geeksforgeeks.org/singly-linked-list-tutorial/" }
+      - { title: "Linked list visualisation (VisuAlgo)", url: "https://visualgo.net/en/list" }
+  - id: doubly-linked-list
+    title: Doubly linked lists
+    summary: "Each node also points to `prev`, so you can walk backwards and remove a node in O(1) when you already have a reference to it. That's the trick behind an LRU cache."
+    resources:
+      - { title: "Doubly linked list tutorial", url: "https://www.geeksforgeeks.org/doubly-linked-list/" }
+  - id: circular-linked-list
+    title: Circular linked lists
+    summary: "The last node points back to the first, which is handy for round-robin scheduling. Loops must stop when they come back to the start, not when they hit `null`."
+    resources:
+      - { title: "Circular linked list", url: "https://www.geeksforgeeks.org/circular-linked-list/" }
+  - id: iterable-iterator
+    title: "`Iterable<T>` and `Iterator`"
+    summary: "Implement `Iterable<T>` (one method, `iterator()`) and your class works in for-each loops. The `Iterator` tracks the position with `hasNext()` and `next()`."
+    resources:
+      - { title: "Iterators in Java", url: "https://www.geeksforgeeks.org/iterators-in-java/" }
+      - { title: "Iterable interface in Java", url: "https://www.geeksforgeeks.org/iterable-interface-in-java/" }
 exercises:
-  - { id: w11-linked-lists, title: "Implement singly, doubly and circular linked lists, each `Iterable<T>`", kind: implement }
+  - id: w11-linked-lists
+    title: "Implement singly, doubly and circular linked lists, each `Iterable<T>`"
+    kind: implement
+    level: medium
+    prompt: |
+      Implement three generic lists with a private static nested `Node<T>` class:
+      - `SinglyLinkedList<T>`: `addFirst`, `addLast` (O(1) with a tail pointer), `removeFirst`, `get(i)`, `remove(T)`, `size`
+      - `DoublyLinkedList<T>`: the same plus `removeLast` in O(1)
+      - `CircularLinkedList<T>`: `add`, `rotate()` (move the head one step), and a `toString` that doesn't loop forever
+      All three must implement `Iterable<T>`. Test the edge cases: empty list, one element, removing the head, and removing the tail.
+    example: |
+      var list = new SinglyLinkedList<Integer>();
+      list.addLast(1); list.addLast(2); list.addFirst(0);
+      for (int x : list) System.out.print(x + " ");  // 0 1 2
+    hints:
+      - "Most bugs are in updating `tail` when you remove the last node or add to an empty list."
+      - "For the doubly linked list, sentinel `head` and `tail` nodes that never hold data mean no null checks."
+      - "The iterator can be an anonymous class or an inner class that keeps a `Node<T> current`."
 problems:
-  - { id: reverse-linked-list, title: Reverse a list (iteratively and recursively) }
-  - { id: linked-list-cycle, title: Detect a cycle (Floyd) }
-  - { id: merge-two-sorted-lists, title: Merge two sorted lists }
-  - { id: middle-of-list, title: Find the middle node }
-  - { id: remove-nth-from-end, title: Remove the Nth node from the end }
-  - { id: lru-cache, title: "LRU cache (doubly linked list plus a map, revisited in Week 14)" }
+  - { id: reverse-linked-list, title: Reverse a list (iteratively and recursively), level: easy, leetcode: "https://leetcode.com/problems/reverse-linked-list/", gfg: "https://www.geeksforgeeks.org/reverse-a-linked-list/" }
+  - { id: linked-list-cycle, title: Detect a cycle (Floyd), level: easy, leetcode: "https://leetcode.com/problems/linked-list-cycle/", gfg: "https://www.geeksforgeeks.org/detect-loop-in-a-linked-list/" }
+  - { id: merge-two-sorted-lists, title: Merge two sorted lists, level: easy, leetcode: "https://leetcode.com/problems/merge-two-sorted-lists/", gfg: "https://www.geeksforgeeks.org/merge-two-sorted-linked-lists/" }
+  - { id: middle-of-list, title: Find the middle node, level: easy, leetcode: "https://leetcode.com/problems/middle-of-the-linked-list/", gfg: "https://www.geeksforgeeks.org/write-a-c-function-to-print-the-middle-of-the-linked-list/" }
+  - { id: remove-nth-from-end, title: Remove the Nth node from the end, level: medium, leetcode: "https://leetcode.com/problems/remove-nth-node-from-end-of-list/", gfg: "https://www.geeksforgeeks.org/delete-nth-node-from-the-end-of-the-given-linked-list/" }
+  - { id: lru-cache, title: "LRU cache (doubly linked list plus a map, revisited in Week 14)", level: medium, leetcode: "https://leetcode.com/problems/lru-cache/", gfg: "https://www.geeksforgeeks.org/lru-cache-implementation/" }

@@ -1,11 +1,52 @@
 week: 1
 phase: 0
 title: Getting Started
+summary: Install JDK 21, learn what the JVM actually runs, and get a program running three different ways.
 chapters: ["Ch 1 History & Evolution", "Ch 2 Overview", "App. B JShell", "App. C single-file launch"]
 concepts:
-  - { id: jvm-jre-jdk, title: "JVM, JRE and JDK" }
-  - { id: bytecode, title: Bytecode }
-  - { id: main-method, title: "The `main` method" }
-  - { id: javac-java, title: "`javac` and `java`" }
+  - id: jvm-jre-jdk
+    title: JVM, JRE and JDK
+    summary: The **JDK** is the toolkit you develop with (compiler, tools), the **JRE** is what's needed to run Java programs, and the **JVM** is the engine inside it that executes bytecode on your machine.
+    resources:
+      - { title: "Differences between JDK, JRE and JVM", url: "https://www.geeksforgeeks.org/differences-jdk-jre-jvm/" }
+      - { title: "How the JVM works (JVM architecture)", url: "https://www.geeksforgeeks.org/jvm-works-jvm-architecture/" }
+  - id: bytecode
+    title: Bytecode
+    summary: "`javac` doesn't produce machine code; it produces platform-neutral bytecode in `.class` files. The JVM interprets it and JIT-compiles hot paths, which is why the same `.class` runs everywhere."
+    resources:
+      - { title: "Byte code in Java", url: "https://www.geeksforgeeks.org/byte-code-in-java/" }
+      - { title: "Java is platform independent", url: "https://www.geeksforgeeks.org/java-platform-independent/" }
+  - id: main-method
+    title: "The `main` method"
+    summary: "`public static void main(String[] args)` is the entry point the JVM looks for. Each keyword has a reason: public so the JVM can call it, static so no object is needed, `args` for command-line arguments."
+    resources:
+      - { title: "Java main() method explained", url: "https://www.geeksforgeeks.org/java-main-method-public-static-void-main-string-args/" }
+      - { title: "Getting started with Java (dev.java)", url: "https://dev.java/learn/getting-started/" }
+  - id: javac-java
+    title: "`javac`, `java` and `jshell`"
+    summary: "`javac` compiles `.java` to `.class`; `java` runs a class (or, since Java 11, a single source file directly); `jshell` is a REPL for trying snippets without a class or `main`."
+    resources:
+      - { title: "Compilation and execution of a Java program", url: "https://www.geeksforgeeks.org/compilation-execution-java-program/" }
+      - { title: "JShell (Java 9 new feature)", url: "https://www.geeksforgeeks.org/jshell-java-9-new-feature/" }
+      - { title: "Introduction to JShell (dev.java)", url: "https://dev.java/learn/jshell-tool/" }
 exercises:
-  - { id: w01-hello-three-ways, title: "Hello World three ways (javac, single-file `java X.java`, jshell)" }
+  - id: w01-hello-three-ways
+    title: "Hello World three ways (javac, single-file `java X.java`, jshell)"
+    level: easy
+    prompt: |
+      Print `Hello, Java 21!` using all three ways of running Java:
+      1. Write `Hello.java`, compile it with `javac Hello.java`, then run `java Hello`.
+      2. Delete the `.class` file and run the source directly: `java Hello.java`.
+      3. Start `jshell` and print the same line with a single statement.
+      Then answer: after step 1, what file appeared in the folder, and why didn't step 2 create one?
+    example: |
+      $ javac Hello.java && java Hello
+      Hello, Java 21!
+      $ java Hello.java
+      Hello, Java 21!
+      jshell> System.out.println("Hello, Java 21!")
+      Hello, Java 21!
+    hints:
+      - "Check your setup first: `java -version` and `javac -version` should both say 21."
+      - "The class name must match the file name: `public class Hello` lives in `Hello.java`."
+      - "Single-file mode compiles in memory, so no `.class` file is written to disk."

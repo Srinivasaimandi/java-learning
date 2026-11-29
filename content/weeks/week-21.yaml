@@ -1,12 +1,48 @@
 week: 21
 phase: 4
 title: "Graphs II: Shortest Paths and MSTs"
+summary: Weighted graphs. Dijkstra, Bellman-Ford and Floyd-Warshall for shortest paths, and Prim and Kruskal for minimum spanning trees.
 chapters: ["Ch 22 java.io", "Ch 23 NIO (for the checkpoint)"]
 concepts:
-  - { id: dijkstra, title: "Dijkstra (with a `PriorityQueue`)" }
-  - { id: bellman-ford, title: Bellman-Ford }
-  - { id: floyd-warshall, title: Floyd-Warshall }
-  - { id: mst, title: "MST with Prim's and Kruskal's (reusing your DSU)" }
+  - id: dijkstra
+    title: "Dijkstra (with a `PriorityQueue`)"
+    summary: "Single-source shortest paths with non-negative weights: always expand the closest unsettled node. With a binary heap it's O((V + E) log V). Skip stale queue entries instead of decreasing keys."
+    resources:
+      - { title: "Dijkstra's shortest path algorithm", url: "https://www.geeksforgeeks.org/dijkstras-shortest-path-algorithm-greedy-algo-7/" }
+      - { title: "Shortest paths visualisation (VisuAlgo)", url: "https://visualgo.net/en/sssp" }
+  - id: bellman-ford
+    title: Bellman-Ford
+    summary: "Relax every edge V−1 times: O(VE). Slower than Dijkstra, but it handles negative weights, and a further improvement on a V-th pass proves there's a negative cycle."
+    resources:
+      - { title: "Bellman-Ford algorithm", url: "https://www.geeksforgeeks.org/bellman-ford-algorithm-dp-23/" }
+  - id: floyd-warshall
+    title: Floyd-Warshall
+    summary: "All-pairs shortest paths with three nested loops, O(V³): `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`. Fine for a few hundred nodes."
+    resources:
+      - { title: "Floyd-Warshall algorithm", url: "https://www.geeksforgeeks.org/floyd-warshall-algorithm-dp-16/" }
+  - id: mst
+    title: "MST with Prim's and Kruskal's (reusing your DSU)"
+    summary: "A minimum spanning tree connects every node at the lowest total edge weight. Kruskal sorts the edges and adds each one that doesn't form a cycle (checked with DSU); Prim grows the tree from one node using a heap."
+    resources:
+      - { title: "Kruskal's minimum spanning tree algorithm", url: "https://www.geeksforgeeks.org/kruskals-minimum-spanning-tree-algorithm-greedy-algo-2/" }
+      - { title: "Prim's minimum spanning tree algorithm", url: "https://www.geeksforgeeks.org/prims-minimum-spanning-tree-mst-greedy-algo-5/" }
+      - { title: "MST visualisation (VisuAlgo)", url: "https://visualgo.net/en/mst" }
+exercises:
+  - id: w21-shortest-paths
+    title: Add weighted algorithms to your `Graph`
+    kind: implement
+    level: hard
+    prompt: |
+      Extend last week's `Graph` with weighted edges (`record Edge(int to, int weight)`) and add:
+      - `long[] dijkstra(int src)` plus `List<Integer> path(int src, int dst)` using a `prev[]` array
+      - `Optional<long[]> bellmanFord(int src)`, empty if there's a negative cycle
+      - `long[][] floydWarshall()`
+      - `List<Edge> kruskal()` reusing your DSU, and `prim()`; check that both give the same total weight
+      Test Dijkstra against Bellman-Ford on random graphs with non-negative weights. They must agree.
+    hints:
+      - "Dijkstra's queue: `PriorityQueue<long[]>` of `{dist, node}` ordered by `dist`; skip an entry when `dist > best[node]`."
+      - "Use `Long.MAX_VALUE / 2` for infinity so `inf + weight` can't overflow."
 problems:
-  - { id: network-delay-time, title: Network Delay Time }
-  - { id: cheapest-flights-k-stops, title: Cheapest Flights Within K Stops }
+  - { id: network-delay-time, title: Network Delay Time, level: medium, leetcode: "https://leetcode.com/problems/network-delay-time/" }
+  - { id: cheapest-flights-k-stops, title: Cheapest Flights Within K Stops, level: medium, leetcode: "https://leetcode.com/problems/cheapest-flights-within-k-stops/" }
+  - { id: min-cost-connect-points, title: Min Cost to Connect All Points (MST), level: medium, leetcode: "https://leetcode.com/problems/min-cost-to-connect-all-points/" }

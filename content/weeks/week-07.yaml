@@ -1,14 +1,81 @@
 week: 7
 phase: 1
 title: Exceptions, Enums, Autoboxing and Annotations
+summary: Handling failure properly, enums that carry behaviour, and the autoboxing traps that show up in interviews and real bugs.
 chapters: ["Ch 10 Exception Handling", "Ch 12 Enumerations, Autoboxing, Annotations"]
 concepts:
-  - { id: checked-unchecked, title: Checked vs unchecked exceptions }
-  - { id: custom-exceptions, title: Custom exceptions }
-  - { id: try-catch-finally, title: "try/catch/finally and multi-catch" }
-  - { id: enums, title: Enums with fields and methods }
-  - { id: wrapper-caching, title: Wrapper caching pitfalls }
+  - id: checked-unchecked
+    title: Checked vs unchecked exceptions
+    summary: "Checked exceptions (`IOException`) must be caught or declared, and signal recoverable conditions. Unchecked ones (`RuntimeException` subclasses) usually signal programming bugs. `Error`s are for the JVM."
+    resources:
+      - { title: "Checked vs unchecked exceptions in Java", url: "https://www.geeksforgeeks.org/checked-vs-unchecked-exceptions-in-java/" }
+      - { title: "Unchecked exceptions, the controversy (Oracle)", url: "https://docs.oracle.com/javase/tutorial/essential/exceptions/runtime.html" }
+  - id: custom-exceptions
+    title: Custom exceptions
+    summary: "Extend `Exception` (checked) or `RuntimeException` (unchecked), add fields that explain what went wrong, and pass the cause to `super(message, cause)` so the stack trace keeps it."
+    resources:
+      - { title: "User-defined custom exception in Java", url: "https://www.geeksforgeeks.org/user-defined-custom-exception-in-java/" }
+  - id: try-catch-finally
+    title: "try/catch/finally and multi-catch"
+    summary: "`finally` always runs, even after `return`. A `return` inside `finally` silently overrides the try's return and swallows exceptions, so don't. `catch (A | B e)` handles several types in one block."
+    resources:
+      - { title: "Exceptions in Java", url: "https://www.geeksforgeeks.org/exceptions-in-java/" }
+      - { title: "The finally block (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/exceptions/finally.html" }
+  - id: enums
+    title: Enums with fields and methods
+    summary: "Java enums are full classes: they can have fields, constructors, methods, and even per-constant method bodies. `values()`, `ordinal()` and `EnumMap` come for free."
+    resources:
+      - { title: "Enum in Java", url: "https://www.geeksforgeeks.org/enum-in-java/" }
+      - { title: "Enum types (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html" }
+  - id: wrapper-caching
+    title: Autoboxing and wrapper caching
+    summary: "Autoboxing converts `int` ↔ `Integer` automatically. `Integer.valueOf` caches -128…127, so `==` on boxed values works for small numbers and fails for large ones. Always compare wrappers with `equals`."
+    resources:
+      - { title: "Autoboxing and unboxing in Java", url: "https://www.geeksforgeeks.org/autoboxing-unboxing-java/" }
+      - { title: "Autoboxing and unboxing (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html" }
 exercises:
-  - { id: w07-insufficient-funds, title: "Custom `InsufficientFundsException`" }
-  - { id: w07-traffic-light, title: "A `TrafficLight` enum state machine" }
-  - { id: w07-integer-cache, title: "Explain why `Integer a=1000,b=1000; a==b` is false" }
+  - id: w07-insufficient-funds
+    title: "Custom `InsufficientFundsException`"
+    level: easy
+    prompt: |
+      Update last week's `BankAccount.withdraw` to throw a checked `InsufficientFundsException` instead of returning `false`.
+      The exception should carry `requested` and `available` amounts and a helpful message.
+      Write a `transfer(from, to, amount)` method that either moves the money or leaves both accounts unchanged.
+    example: |
+      try { a.withdraw(100_000); }
+      catch (InsufficientFundsException e) {
+        System.out.println(e.getMessage()); // Requested $1000.00 but only $62.34 available
+      }
+    hints:
+      - "`class InsufficientFundsException extends Exception` makes it checked."
+      - "In `transfer`, withdraw first, then deposit. If the withdraw throws, nothing has changed yet."
+  - id: w07-traffic-light
+    title: "A `TrafficLight` enum state machine"
+    level: easy
+    prompt: |
+      Create `enum TrafficLight { RED, GREEN, YELLOW }` where each constant has a `durationSeconds` field and a `next()` method.
+      Simulate two full cycles and print each state with its duration.
+      Then use an `EnumMap<TrafficLight, Integer>` to count how many times each state was visited.
+    example: |
+      RED (30s) -> GREEN (25s) -> YELLOW (5s) -> RED (30s) -> ...
+    hints:
+      - "Constructor: `RED(30), GREEN(25), YELLOW(5); private final int durationSeconds; TrafficLight(int d) { ... }`"
+      - "`next()` can be `values()[(ordinal() + 1) % values().length]`, or a switch expression on `this`."
+  - id: w07-integer-cache
+    title: "Explain why `Integer a=1000,b=1000; a==b` is false"
+    level: easy
+    prompt: |
+      Predict, then run in jshell:
+      ```
+      Integer a = 127, b = 127;   System.out.println(a == b);
+      Integer c = 1000, d = 1000; System.out.println(c == d);
+      System.out.println(c.equals(d));
+      Integer e = null; int f = e;
+      ```
+      Write a short explanation of each line's result in your notes, including what the last line throws and why.
+    hints:
+      - "Autoboxing calls `Integer.valueOf`, which returns cached objects for -128 to 127."
+      - "`==` on objects compares references, not values."
+      - "Unboxing `null` calls `e.intValue()` on null."
+    resources:
+      - { title: "Autoboxing and unboxing in Java", url: "https://www.geeksforgeeks.org/autoboxing-unboxing-java/" }

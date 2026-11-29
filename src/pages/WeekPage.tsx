@@ -1,10 +1,78 @@
 import { Link, useParams } from 'react-router-dom';
-import { getPhase, getWeek, weeks } from '../lib/content';
+import { getPhase, getWeek } from '../lib/content';
+import type { Exercise, Problem } from '../lib/types';
 import { Inline } from '../components/Inline';
-import { CheckItem } from '../components/CheckItem';
+import { Markdown } from '../components/Markdown';
 import { ProgressBar } from '../components/ProgressBar';
+import { ResourceLink, byPriority } from '../components/ResourceLink';
 import { useStats, weekKey } from '../lib/useStats';
 import { NotFound } from './NotFound';
+
+const plural = (n: number, word: string) => (n === 1 ? word : `${word}s`);
+
+function ExerciseCard({ e }: { e: Exercise }) {
+  const { isDone, toggle } = useStats();
+  const key = `ex:${e.id}`;
+  const done = isDone(key);
+  return (
+    <div className={`task${done ? ' done' : ''}`} id={e.id}>
+      <div className="task-head">
+        <input type="checkbox" className="check" checked={done} onChange={() => toggle(key)}
+          aria-label={`Mark "${e.title.replace(/`/g, '')}" done`} />
+        <div className="task-title">
+          <strong><Inline text={e.title} /></strong>
+          <div className="task-tags">
+            {e.kind === 'implement' && <span className="lvl lvl-implement">implement</span>}
+            {e.level && <span className={`lvl lvl-${e.level}`}>{e.level}</span>}
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>Task, example and hints</summary>
+        <div className="task-body">
+          <Markdown text={e.prompt} />
+          {e.example && (<><h4>Example</h4><pre><code>{e.example.trimEnd()}</code></pre></>)}
+          {e.hints && e.hints.length > 0 && (
+            <>
+              <h4>Hints</h4>
+              {e.hints.map((h, i) => (
+                <details className="hint" key={i}>
+                  <summary>Hint {i + 1}</summary>
+                  <p><Inline text={h} /></p>
+                </details>
+              ))}
+            </>
+          )}
+          {e.resources && e.resources.length > 0 && (
+            <>
+              <h4>Read</h4>
+              <div className="task-links">{byPriority(e.resources).map((r) => <ResourceLink key={r.url} r={r} />)}</div>
+            </>
+          )}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+function ProblemRow({ p }: { p: Problem }) {
+  const { isDone, toggle } = useStats();
+  const key = `prob:${p.id}`;
+  const done = isDone(key);
+  return (
+    <div className={`prob${done ? ' done' : ''}`}>
+      <input type="checkbox" className="check" checked={done} onChange={() => toggle(key)}
+        aria-label={`Mark "${p.title}" solved`} />
+      <span className="prob-title"><Inline text={p.title} /></span>
+      {p.stretch && <span className="lvl lvl-stretch">stretch</span>}
+      <span className={`lvl lvl-${p.level}`}>{p.level}</span>
+      <span className="prob-links">
+        {p.gfg && <a href={p.gfg} target="_blank" rel="noopener noreferrer" title="Solve on GeeksforGeeks"><span className="src src-gfg">GfG ↗</span></a>}
+        {p.leetcode && <a href={p.leetcode} target="_blank" rel="noopener noreferrer" title="Solve on LeetCode"><span className="src src-lc">LeetCode ↗</span></a>}
+      </span>
+    </div>
+  );
+}
 
 export function WeekPage() {
   const n = Number(useParams().n);
@@ -14,70 +82,106 @@ export function WeekPage() {
   const phase = getPhase(week.phase)!;
   const done = isDone(weekKey(week));
   const items = weekItems(week);
-  const implement = (week.exercises ?? []).filter((e) => e.kind === 'implement');
-  const drills = (week.exercises ?? []).filter((e) => e.kind !== 'implement');
+  const exercises = week.exercises ?? [];
+  const implement = exercises.filter((e) => e.kind === 'implement');
+  const drills = exercises.filter((e) => e.kind !== 'implement');
+  const problems = week.problems ?? [];
+  const prev = getWeek(n - 1);
+  const next = getWeek(n + 1);
+
+  const toc = [
+    week.chapters.length > 0 && ['read', 'Read'],
+    ['concepts', 'Concepts'],
+    implement.length > 0 && ['implement', 'Implement'],
+    drills.length > 0 && ['exercises', 'Exercises'],
+    problems.length > 0 && ['problems', 'Problems'],
+  ].filter(Boolean) as [string, string][];
 
   return (
-    <>
-      <p className="crumbs">
-        <Link to="/">Roadmap</Link> / <Link to={`/phase/${phase.id}`}>Phase {phase.id}: {phase.title}</Link> / Week {n}
-      </p>
-      <h1>Week {n}: <Inline text={week.title} /></h1>
-      {items.total > 0 && <ProgressBar {...items} label="Exercises and problems done" />}
+    <div className="page">
+      <div className="eyebrow">
+        <Link to={`/phase/${phase.id}`}>Phase {phase.id} · {phase.title}</Link>
+        <span className="count">week {n} of 26</span>
+      </div>
+      <h1><Inline text={week.title} /></h1>
+      <p className="lead"><Inline text={week.summary} /></p>
 
-      {week.notes && <p className="note"><Inline text={week.notes} /></p>}
+      <div className="meta">
+        <span><b>{week.concepts.length}</b> {plural(week.concepts.length, 'concept')}</span>
+        {exercises.length > 0 && <span><b>{exercises.length}</b> {plural(exercises.length, 'exercise')}</span>}
+        {problems.length > 0 && <span><b>{problems.length}</b> {plural(problems.length, 'problem')}</span>}
+        {items.total > 0 && <div style={{ flex: '1 1 200px' }}><ProgressBar {...items} label="Tasks done this week" /></div>}
+      </div>
+
+      <nav className="toc" aria-label="On this page">
+        <span>On this page</span>
+        {toc.map(([id, label]) => <a key={id} href={`#/week/${n}`} onClick={(ev) => { ev.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }}>{label}</a>)}
+      </nav>
+
+      {week.notes && (
+        <div className="callout"><span className="callout-icon">i</span><span className="callout-title">Note</span>
+          <div className="callout-body"><p><Inline text={week.notes} /></p></div></div>
+      )}
 
       {week.chapters.length > 0 && (
-        <section>
+        <section id="read">
           <h2>Read</h2>
-          <ul className="chapters">{week.chapters.map((c) => <li key={c}><Inline text={c} /></li>)}</ul>
+          <p className="section-sub">From <em>Java: The Complete Reference</em>. Type out every example; don't copy-paste.</p>
+          <ul className="read-list">{week.chapters.map((c) => <li key={c}><Inline text={c} /></li>)}</ul>
         </section>
       )}
 
-      <section>
+      <section id="concepts">
         <h2>Concepts</h2>
-        <ul className="concepts">
-          {week.concepts.map((c) => <li key={c.id} id={c.id}><Inline text={c.title} /></li>)}
-        </ul>
-        <p className="muted small">Lessons and learning resources for each concept are coming in the next stages.</p>
+        <p className="section-sub">What to understand this week, with the best articles to learn it from. GeeksforGeeks first, then official docs.</p>
+        <div className="concepts">
+          {week.concepts.map((c) => (
+            <article className="concept" id={c.id} key={c.id}>
+              <h3><Inline text={c.title} /></h3>
+              <p><Inline text={c.summary} /></p>
+              <ul className="res-list">
+                {byPriority(c.resources).map((r) => <li key={r.url}><ResourceLink r={r} /></li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
       </section>
 
       {implement.length > 0 && (
-        <section>
+        <section id="implement">
           <h2>Implement</h2>
-          <ul className="checks">{implement.map((e) => <CheckItem key={e.id} id={`ex:${e.id}`} title={e.title} />)}</ul>
+          <p className="section-sub">Build it yourself before you use the <code>java.util</code> version.</p>
+          <div className="tasks">{implement.map((e) => <ExerciseCard key={e.id} e={e} />)}</div>
         </section>
       )}
 
       {drills.length > 0 && (
-        <section>
+        <section id="exercises">
           <h2>Exercises</h2>
-          <ul className="checks">{drills.map((e) => <CheckItem key={e.id} id={`ex:${e.id}`} title={e.title} />)}</ul>
+          <p className="section-sub">Open a task for the full statement, an example and hints. Tick it off when your solution works.</p>
+          <div className="tasks">{drills.map((e) => <ExerciseCard key={e.id} e={e} />)}</div>
         </section>
       )}
 
-      {week.problems && week.problems.length > 0 && (
-        <section>
+      {problems.length > 0 && (
+        <section id="problems">
           <h2>Problems</h2>
-          <ul className="checks">
-            {week.problems.map((p) => (
-              <CheckItem key={p.id} id={`prob:${p.id}`} title={p.title} tag={p.stretch ? 'stretch' : undefined} />
-            ))}
-          </ul>
+          <p className="section-sub">Solve on GeeksforGeeks or LeetCode. Both run your Java code against hidden tests.</p>
+          <div className="problems">{problems.map((p) => <ProblemRow key={p.id} p={p} />)}</div>
         </section>
       )}
 
-      <section className="week-complete">
-        <button className={`button ${done ? 'secondary' : ''}`} onClick={() => toggle(weekKey(week))}>
-          {done ? '✓ Week complete (undo)' : 'Mark week complete'}
+      <div className="week-complete">
+        <p><strong>Before you mark the week done:</strong> re-solve one old problem from memory and write a 5-line summary of the week.</p>
+        <button className={`btn ${done ? 'btn-done' : 'btn-primary'}`} onClick={() => toggle(weekKey(week))}>
+          {done ? '✓ Week complete' : 'Mark week complete'}
         </button>
-        <p className="muted small">Before you mark it: re-solve one old problem from memory and write a 5-line summary of the week.</p>
-      </section>
+      </div>
 
       <nav className="pager">
-        {n > 1 ? <Link to={`/week/${n - 1}`}>← Week {n - 1}</Link> : <span />}
-        {n < weeks.length ? <Link to={`/week/${n + 1}`}>Week {n + 1} →</Link> : <span />}
+        {prev && <Link to={`/week/${prev.week}`}><small>← Week {prev.week}</small>{prev.title}</Link>}
+        {next && <Link className="next" to={`/week/${next.week}`}><small>Week {next.week} →</small>{next.title}</Link>}
       </nav>
-    </>
+    </div>
   );
 }
