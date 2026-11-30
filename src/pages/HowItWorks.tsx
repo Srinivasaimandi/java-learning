@@ -22,7 +22,7 @@ export function HowItWorks() {
           </div>
         ))}
       </div>
-      <div className="callout rust"><span className="callout-icon">!</span><span className="callout-title">The rule</span>
+      <div className="callout accent"><span className="callout-icon">!</span><span className="callout-title">The rule</span>
         <div className="callout-body"><p><Inline text={meta.rule} /></p></div></div>
 
       <h2>Using this site</h2>

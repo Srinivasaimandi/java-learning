@@ -18,7 +18,7 @@ export function Sidebar() {
   const q = query.trim().toLowerCase();
   const matches = (w: Week) => !q || q.split(/\s+/).every((t) => index.get(w.week)!.includes(t));
 
-  // "/" focuses the search, like the other ~/srinivasaimandi guides.
+  // "/" focuses the search, like most docs sites.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
