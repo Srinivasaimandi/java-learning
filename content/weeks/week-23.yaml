@@ -34,6 +34,25 @@ exercises:
     hints:
       - "For (4): greedy gives 4 + 1 + 1, which is 3 coins. Is there a 2-coin answer?"
       - "Exchange argument: take any optimal solution and show you can swap in the greedy choice without making it worse."
+  - id: w23-knapsack-greedy-vs-dp
+    title: "When greedy works and when it doesn't: the two knapsacks"
+    level: medium
+    prompt: |
+      1. Solve the **fractional** knapsack (you may take part of an item) greedily: sort by value per kilo, then take as much as fits. Explain in two sentences why greedy is optimal here.
+      2. Use the same greedy idea on the **0/1** knapsack (whole items only), and find a small input where it gives the wrong answer.
+      3. Brute-force the 0/1 version (try every subset, fine for up to 20 items) and confirm the correct answer for your counterexample.
+      4. Write down the greedy-choice property in your own words, and why the 0/1 knapsack doesn't have it. You'll solve 0/1 properly with DP next week.
+    example: |
+      capacity 50; items (weight, value): (10, 60) (20, 100) (30, 120)
+      fractional greedy -> 240.0   (10 + 20 + 2/3 of the 30kg item)
+      0/1 greedy        -> 160     (takes 10 and 20, then 30 doesn't fit)
+      0/1 optimal       -> 220     (20 + 30)
+    hints:
+      - "Sort with `Comparator.comparingDouble(i -> -(double) i.value / i.weight)`."
+      - "For brute force, loop `mask` from 0 to `(1 << n) - 1`; bit `i` set means item `i` is taken."
+    resources:
+      - { title: "Fractional knapsack problem", url: "https://www.geeksforgeeks.org/fractional-knapsack-problem/" }
+      - { title: "0/1 knapsack problem", url: "https://www.geeksforgeeks.org/0-1-knapsack-problem-dp-10/" }
 problems:
   - { id: activity-selection, title: Activity selection, level: easy, gfg: "https://www.geeksforgeeks.org/activity-selection-problem-greedy-algo-1/" }
   - { id: jump-game, title: Jump Game I/II, level: medium, leetcode: "https://leetcode.com/problems/jump-game/", gfg: "https://www.geeksforgeeks.org/minimum-number-of-jumps-to-reach-end-of-a-given-array/" }
@@ -43,3 +62,54 @@ problems:
   - { id: count-inversions, title: Counting inversions, level: medium, gfg: "https://www.geeksforgeeks.org/inversion-count-in-array-using-merge-sort/" }
   - { id: quickselect, title: Quickselect, level: medium, leetcode: "https://leetcode.com/problems/kth-largest-element-in-an-array/", gfg: "https://www.geeksforgeeks.org/quickselect-algorithm/" }
   - { id: fast-exponentiation, title: Fast exponentiation, level: medium, leetcode: "https://leetcode.com/problems/powx-n/", gfg: "https://www.geeksforgeeks.org/write-a-c-program-to-calculate-powxn/" }
+quiz:
+  - id: q23-activity
+    kind: mcq
+    prompt: "In the activity selection problem (the most non-overlapping meetings), what should the greedy step pick?"
+    options:
+      - "The activity with the fewest overlaps"
+      - "The shortest activity"
+      - "The earliest start time"
+      - "The earliest finish time"
+    answer: 3
+    explain: "Finishing as early as possible leaves the most room for everything after it. You can prove it with an exchange argument; the other rules all have counterexamples."
+  - id: q23-master-merge
+    kind: mcq
+    prompt: "What does T(n) = 2T(n/2) + O(n) solve to?"
+    options:
+      - "O(n²)"
+      - "O(n log n)"
+      - "O(log n)"
+      - "O(n)"
+    answer: 1
+    explain: "This is merge sort: about log n levels of recursion, each doing O(n) work in total (the balanced case of the Master theorem)."
+  - id: q23-master-binary
+    kind: mcq
+    prompt: "What does T(n) = T(n/2) + O(1) solve to?"
+    options:
+      - "O(n log n)"
+      - "O(1)"
+      - "O(n)"
+      - "O(log n)"
+    answer: 3
+    explain: "One subproblem of half the size plus constant work: that's binary search."
+  - id: q23-greedy-coins
+    kind: mcq
+    prompt: "\"Always take the largest coin that fits\" gives the wrong answer for amount 6 with which coin set?"
+    options:
+      - "{1, 3, 4}"
+      - "{1, 2, 5}"
+      - "{1, 2, 4}"
+      - "{1, 5, 10}"
+    answer: 0
+    explain: "Greedy picks 4 + 1 + 1 (3 coins), but 3 + 3 uses only 2. With arbitrary coin sets, coin change needs DP."
+  - id: q23-quickselect
+    kind: mcq
+    prompt: "What is quickselect's **average** time to find the kth smallest element?"
+    options:
+      - "O(n log n)"
+      - "O(k log n)"
+      - "O(n)"
+      - "O(log n)"
+    answer: 2
+    explain: "Unlike quicksort, it recurses into only one side: n + n/2 + n/4 + … ≈ 2n. The worst case is O(n²), but a random pivot makes that unlikely."

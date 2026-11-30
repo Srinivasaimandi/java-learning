@@ -1,7 +1,7 @@
 week: 2
 phase: 0
 title: Data Types, Variables, Arrays and Operators
-summary: Java's eight primitive types, how values convert between them, arrays, and the operators (especially bitwise) that DSA leans on later.
+summary: Java's eight primitive types, how values convert between them, arrays, and every operator family, with extra time on the bitwise ones that DSA leans on later.
 chapters: ["Ch 3 Data Types, Variables, Arrays", "Ch 4 Operators"]
 concepts:
   - id: primitives
@@ -27,6 +27,14 @@ concepts:
       - { title: "Arrays in Java", url: "https://www.geeksforgeeks.org/arrays-in-java/" }
       - { title: "Multidimensional arrays in Java", url: "https://www.geeksforgeeks.org/multidimensional-arrays-in-java/" }
       - { title: "Arrays (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html" }
+  - id: operators
+    title: "Arithmetic, relational, logical and ternary operators"
+    summary: "Integer `/` truncates toward zero and `%` keeps the sign of the left operand (`-7 % 3 == -1`). `++i` changes the value before it is used, `i++` after. `&&` and `||` short-circuit, so `i < n && a[i] > 0` is safe. `cond ? a : b` is an expression that picks a value. Compound assignments like `b += 1` cast back to the variable's type for you. When precedence is unclear, add parentheses."
+    resources:
+      - { title: "Operators in Java", url: "https://www.geeksforgeeks.org/operators-in-java/" }
+      - { title: "Operator precedence and associativity in Java", url: "https://www.geeksforgeeks.org/operator-precedence-and-associativity-in-java/" }
+      - { title: "Java ternary operator", url: "https://www.geeksforgeeks.org/java-ternary-operator-with-examples/" }
+      - { title: "Operators (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html" }
   - id: bitwise-operators
     title: Bitwise operators
     summary: "`& | ^ ~ << >> >>>` work on the binary representation. They power tricks like XOR swaps, checking odd/even with `n & 1`, and bitmask DP later on. `>>>` shifts in zeros, `>>` keeps the sign."
@@ -34,6 +42,33 @@ concepts:
       - { title: "Bitwise operators in Java", url: "https://www.geeksforgeeks.org/bitwise-operators-in-java/" }
       - { title: "Bitwise and bit shift operators (Oracle)", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/op3.html" }
 exercises:
+  - id: w02-operator-predictions
+    title: Predict the output (operators)
+    level: easy
+    prompt: |
+      Write down what each line prints **before** you run it in `jshell`, then check yourself and explain every one you got wrong.
+      ```java
+      int i = 5;
+      System.out.println(7 / 2);
+      System.out.println(-7 / 2);
+      System.out.println(-7 % 3);
+      System.out.println(7.0 / 2);
+      System.out.println(i++ + ++i);   // and what is i afterwards?
+      System.out.println(1 + 2 + "3" + 4 + 5);
+      System.out.println(10 > 5 ? "big" : "small");
+      int[] a = {};
+      System.out.println(a.length > 0 && a[0] == 1);
+      byte b = 10; b += 300; System.out.println(b);
+      System.out.println(2 + 3 * 4 == 14 || 1 / 0 == 0);
+      ```
+    hints:
+      - "Integer division truncates toward zero, and `%` takes the sign of the left operand."
+      - "`i++` gives back the old value and then increments; `++i` increments first. Evaluation is left to right."
+      - "`+` is evaluated left to right; once one side is a `String`, it becomes concatenation."
+      - "`b += 300` compiles because of the hidden cast back to `byte`, and 310 wraps around to 54."
+      - "`||` short-circuits, so `1 / 0` never runs."
+    resources:
+      - { title: "Operators in Java", url: "https://www.geeksforgeeks.org/operators-in-java/" }
   - id: w02-xor-swap
     title: Swap two numbers without a temp variable (XOR)
     level: easy
@@ -99,3 +134,76 @@ exercises:
       - "Check your answer against `Integer.bitCount(n)`."
     resources:
       - { title: "Count set bits in an integer", url: "https://www.geeksforgeeks.org/count-set-bits-in-an-integer/" }
+problems:
+  - { id: running-sum-of-1d-array, title: "Running Sum of 1d Array", level: easy, leetcode: "https://leetcode.com/problems/running-sum-of-1d-array/" }
+  - { id: concatenation-of-array, title: "Concatenation of Array", level: easy, leetcode: "https://leetcode.com/problems/concatenation-of-array/" }
+  - { id: single-number, title: "Single Number (XOR)", level: easy, leetcode: "https://leetcode.com/problems/single-number/" }
+  - { id: number-of-1-bits, title: "Number of 1 Bits", level: easy, leetcode: "https://leetcode.com/problems/number-of-1-bits/" }
+  - { id: power-of-two, title: "Power of Two (bit trick)", level: easy, leetcode: "https://leetcode.com/problems/power-of-two/" }
+  - { id: hamming-distance, title: "Hamming Distance", level: easy, leetcode: "https://leetcode.com/problems/hamming-distance/" }
+  - { id: reverse-integer, title: "Reverse Integer (overflow)", level: medium, stretch: true, leetcode: "https://leetcode.com/problems/reverse-integer/" }
+quiz:
+  - id: q02-int-overflow
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      int x = Integer.MAX_VALUE;
+      x++;
+      System.out.println(x);
+    options:
+      - "-2147483648"
+      - "2147483648"
+      - "It throws `ArithmeticException`"
+      - "It doesn't compile"
+    answer: 0
+    explain: "`int` arithmetic wraps around silently. One more than `Integer.MAX_VALUE` is `Integer.MIN_VALUE`. Use `Math.addExact` if you want an exception instead."
+  - id: q02-mixed-arith
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      System.out.println(5 / 2 + 5 % 2 + 5.0 / 2);
+    options:
+      - "5"
+      - "6.0"
+      - "4.5"
+      - "5.5"
+    answer: 3
+    explain: "`5 / 2` is integer division (2), `5 % 2` is 1, and `5.0 / 2` is 2.5. Evaluated left to right: 2 + 1 = 3, then 3 + 2.5 = 5.5."
+  - id: q02-byte-plus
+    kind: bug
+    prompt: "Why doesn't this compile?"
+    code: |2
+      byte b = 10;
+      b = b + 1;
+    options:
+      - "`b + 1` is an `int`, and assigning an `int` to a `byte` needs an explicit cast"
+      - "A `byte` can't hold 11"
+      - "`+` isn't defined for `byte`"
+      - "You can't assign to `b` twice"
+    answer: 0
+    explain: "In expressions, `byte`, `short` and `char` are promoted to `int`. Write `b = (byte) (b + 1)`, or `b += 1`, which includes the cast for you."
+  - id: q02-jagged
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      int[][] g = new int[3][];
+      System.out.println(g[1]);
+    options:
+      - "[]"
+      - "0"
+      - "null"
+      - "It throws `NullPointerException`"
+    answer: 2
+    explain: "`new int[3][]` creates the outer array only. Each row is an `int[]` reference that starts as `null` until you assign a row to it."
+  - id: q02-shifts
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      System.out.println((-8 >> 1) + " and " + (-8 >>> 28));
+    options:
+      - "-4 and -1"
+      - "-4 and 15"
+      - "-4 and 268435455"
+      - "4 and 15"
+    answer: 1
+    explain: "`>>` keeps the sign, so -8 >> 1 is -4. `>>>` shifts in zeros: -8 is `0xFFFFFFF8`, and shifting that right by 28 leaves `0xF`, which is 15."

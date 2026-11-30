@@ -47,6 +47,27 @@ exercises:
       - "Verify every sort against `Arrays.sort` on random input before timing anything."
       - "Skip the O(n²) sorts at 10⁵, or they'll dominate your run."
       - "Pick a random pivot with `ThreadLocalRandom.current().nextInt(lo, hi + 1)`."
+  - id: w22-binary-search-variants
+    title: Binary search, five ways
+    level: medium
+    prompt: |
+      Binary search bugs are almost always off-by-one errors. Write each of these with the **same** loop shape (pick `lo <= hi` or `lo < hi` and stick to it), and test each on an empty array, one element, all-equal elements and a target outside the range.
+      1. `firstIndexOf(int[] a, int x)`: the leftmost occurrence, or -1
+      2. `lastIndexOf(int[] a, int x)`: the rightmost occurrence, or -1
+      3. `lowerBound(int[] a, int x)`: the first index with `a[i] >= x` (the insertion point)
+      4. `isqrt(long n)`: the largest `r` with `r * r <= n`, by binary searching the answer itself
+      5. Compare your `lowerBound` with `Arrays.binarySearch`. What does `Arrays.binarySearch` return when the value is missing, and how do you turn that into an insertion point?
+    example: |
+      a = [1, 2, 2, 2, 5, 7]
+      firstIndexOf(a, 2) -> 1     lastIndexOf(a, 2) -> 3
+      lowerBound(a, 3)   -> 4     lowerBound(a, 9)  -> 6
+      isqrt(1_000_000_000_000L) -> 1000000
+    hints:
+      - "Compute the middle as `lo + (hi - lo) / 2` so it can't overflow."
+      - "For the first occurrence, when you find `x`, record it and keep searching to the **left**."
+      - "`Arrays.binarySearch` returns `-(insertionPoint) - 1` when the key is missing."
+    resources:
+      - { title: "Binary search", url: "https://www.geeksforgeeks.org/binary-search/" }
 problems:
   - { id: search-rotated, title: Search in Rotated Sorted Array, level: medium, leetcode: "https://leetcode.com/problems/search-in-rotated-sorted-array/", gfg: "https://www.geeksforgeeks.org/search-an-element-in-a-sorted-and-pivoted-array/" }
   - { id: find-peak, title: Find Peak Element, level: medium, leetcode: "https://leetcode.com/problems/find-peak-element/", gfg: "https://www.geeksforgeeks.org/find-a-peak-in-a-given-array/" }
@@ -54,3 +75,61 @@ problems:
   - { id: median-two-sorted, title: Median of Two Sorted Arrays, level: hard, leetcode: "https://leetcode.com/problems/median-of-two-sorted-arrays/", gfg: "https://www.geeksforgeeks.org/median-of-two-sorted-arrays-of-different-sizes/" }
   - { id: merge-intervals, title: Merge Intervals, level: medium, leetcode: "https://leetcode.com/problems/merge-intervals/", gfg: "https://www.geeksforgeeks.org/merging-intervals/" }
   - { id: sort-colors, title: Sort Colors (Dutch national flag), level: medium, leetcode: "https://leetcode.com/problems/sort-colors/", gfg: "https://www.geeksforgeeks.org/sort-an-array-of-0s-1s-and-2s/" }
+quiz:
+  - id: q22-stable
+    kind: mcq
+    prompt: "Which pair of sorting algorithms are both **stable** as usually implemented?"
+    options:
+      - "Selection sort and heap sort"
+      - "Quick sort and heap sort"
+      - "Quick sort and selection sort"
+      - "Merge sort and insertion sort"
+    answer: 3
+    explain: "A stable sort keeps equal elements in their original order. That matters when you sort by one key after another, for example by name and then by department."
+  - id: q22-arrays-sort
+    kind: mcq
+    prompt: "What does `Arrays.sort` use for an `int[]` compared with an `Integer[]`?"
+    options:
+      - "Merge sort for both"
+      - "Dual-pivot quicksort for primitives (stability doesn't matter there), and TimSort, a stable merge sort, for objects"
+      - "Heap sort for both"
+      - "Insertion sort for both"
+    answer: 1
+    explain: "Equal primitive values are indistinguishable, so stability doesn't matter for them. Objects can be equal by one key but differ in others, so their sort must be stable."
+  - id: q22-quicksort-worst
+    kind: mcq
+    prompt: "When does quicksort hit its O(n²) worst case?"
+    options:
+      - "Never; it's always O(n log n)"
+      - "When n is odd"
+      - "When the pivot is always the smallest or largest element, for example a first-element pivot on already-sorted input"
+      - "When the array has duplicates"
+    answer: 2
+    explain: "Unbalanced partitions make the recursion n levels deep. A random pivot or median-of-three makes this very unlikely."
+  - id: q22-binsearch-loop
+    kind: bug
+    prompt: "This lower-bound search sometimes never finishes. Why?"
+    code: |2
+      int lo = 0, hi = a.length - 1;
+      while (lo < hi) {
+          int mid = (lo + hi) / 2;
+          if (a[mid] < x) lo = mid;
+          else hi = mid;
+      }
+    options:
+      - "The loop should be `lo <= hi`"
+      - "`a` must not contain duplicates"
+      - "When `hi == lo + 1` and `a[mid] < x`, `lo = mid` doesn't move `lo`, so it loops forever; use `lo = mid + 1`"
+      - "`(lo + hi) / 2` rounds up"
+    answer: 2
+    explain: "With `lo < hi`, `mid` rounds down to `lo`. Every branch has to shrink the range. (Also prefer `lo + (hi - lo) / 2`, which can't overflow.)"
+  - id: q22-counting-sort
+    kind: mcq
+    prompt: "Counting sort runs in O(n + k), where k is the range of values. When is it a bad choice?"
+    options:
+      - "When n is large"
+      - "When the values are integers"
+      - "When you need a stable sort"
+      - "When the value range k is far bigger than n, such as sorting 100 numbers between 0 and 10⁹"
+    answer: 3
+    explain: "It allocates and scans a count array of size k. For a wide range, use a comparison sort or radix sort instead."

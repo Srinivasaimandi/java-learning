@@ -1,4 +1,4 @@
-import { phases, weekItemKeys, weeks, weeksOf } from './content';
+import { conceptKeys, phases, quizKeys, weekItemKeys, weeks, weeksOf } from './content';
 import type { Phase, Week } from './types';
 import { useProgress } from './progress';
 
@@ -11,6 +11,14 @@ export function useStats() {
     const keys = weekItemKeys(w);
     return { done: progress.count(keys), total: keys.length };
   };
+  const weekRead = (w: Week) => {
+    const keys = conceptKeys(w);
+    return { done: progress.count(keys), total: keys.length };
+  };
+  const weekQuiz = (w: Week) => {
+    const keys = quizKeys(w);
+    return { done: progress.count(keys), total: keys.length };
+  };
   const phaseWeeks = (p: Phase) => {
     const ws = weeksOf(p);
     return { done: progress.count(ws.map(weekKey)), total: ws.length };
@@ -21,10 +29,18 @@ export function useStats() {
       const keys = weeks.flatMap(weekItemKeys);
       return { done: progress.count(keys), total: keys.length };
     })(),
+    read: (() => {
+      const keys = weeks.flatMap(conceptKeys);
+      return { done: progress.count(keys), total: keys.length };
+    })(),
+    quiz: (() => {
+      const keys = weeks.flatMap(quizKeys);
+      return { done: progress.count(keys), total: keys.length };
+    })(),
     checkpoints: (() => {
       const keys = phases.filter((p) => p.checkpoint).map(checkpointKey);
       return { done: progress.count(keys), total: keys.length };
     })(),
   };
-  return { ...progress, weekItems, phaseWeeks, overall };
+  return { ...progress, weekItems, weekRead, weekQuiz, phaseWeeks, overall };
 }

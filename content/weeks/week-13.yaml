@@ -46,6 +46,26 @@ exercises:
     hints:
       - "Always add a *copy* of the current path (`new ArrayList<>(path)`), not the list you keep mutating."
       - "Subsets of n items: 2ⁿ results. Permutations: n! results. Your running time can't be better than the output size."
+  - id: w13-maze-solver
+    title: Solve a maze with backtracking
+    level: medium
+    prompt: |
+      A maze is a `char[][]` where `#` is a wall and `.` is open. Using your backtracking template:
+      1. `boolean solve(char[][] maze)` finds **a** path from the top-left to the bottom-right corner, moving up, down, left or right, and marks it with `*`.
+      2. `int countPaths(char[][] maze)` counts **all** simple paths (no cell visited twice on the same path).
+      3. Print the maze after `solve`, and for a 5×5 open grid, compare `countPaths` with how long it takes. What happens at 7×7?
+    example: |
+      input          after solve
+      . . # .        * * # .
+      # . # .        # * # .
+      . . . .        . * * *
+      # # # .        # # # *
+    hints:
+      - "Choose: mark the cell. Explore: recurse in four directions. Un-choose: unmark it when every direction failed (or, for counting, always)."
+      - "Check bounds, walls and visited cells at the start of the call, so the recursion stays simple."
+      - "The number of paths grows exponentially. That's why later weeks need memoization or BFS instead."
+    resources:
+      - { title: "Rat in a maze (backtracking)", url: "https://www.geeksforgeeks.org/rat-in-a-maze/" }
 problems:
   - { id: subsets, title: Subsets, level: medium, leetcode: "https://leetcode.com/problems/subsets/", gfg: "https://www.geeksforgeeks.org/backtracking-to-find-all-subsets/" }
   - { id: permutations, title: Permutations, level: medium, leetcode: "https://leetcode.com/problems/permutations/", gfg: "https://www.geeksforgeeks.org/write-a-c-program-to-print-all-permutations-of-a-given-string/" }
@@ -54,3 +74,68 @@ problems:
   - { id: sudoku-solver, title: Sudoku Solver, level: hard, leetcode: "https://leetcode.com/problems/sudoku-solver/", gfg: "https://www.geeksforgeeks.org/sudoku-backtracking-7/" }
   - { id: word-search, title: Word Search, level: medium, leetcode: "https://leetcode.com/problems/word-search/" }
   - { id: tower-of-hanoi, title: Tower of Hanoi, level: easy, gfg: "https://www.geeksforgeeks.org/c-program-for-tower-of-hanoi/" }
+quiz:
+  - id: q13-print-after
+    kind: output
+    prompt: "What does `f(3)` print?"
+    code: |2
+      static void f(int n) {
+          if (n == 0) return;
+          f(n - 1);
+          System.out.print(n + " ");
+      }
+    options:
+      - "3 2 1 0"
+      - "3 2 1"
+      - "0 1 2 3"
+      - "1 2 3"
+    answer: 3
+    explain: "The print happens *after* the recursive call returns, so the deepest call (n = 1) prints first as the stack unwinds."
+  - id: q13-subset-leaves
+    kind: mcq
+    prompt: "You generate every subset of 4 distinct elements by choosing *include* or *exclude* for each one. How many leaves does the recursion tree have?"
+    options:
+      - "24"
+      - "8"
+      - "4"
+      - "16"
+    answer: 3
+    explain: "There are 2 choices per element, so 2⁴ = 16 leaves, one per subset. Permutations of 4 elements would give 4! = 24."
+  - id: q13-shared-list
+    kind: bug
+    prompt: "Every subset in `out` prints as `[]`. Why?"
+    code: |2
+      void subsets(int[] a, int i, List<Integer> cur, List<List<Integer>> out) {
+          if (i == a.length) { out.add(cur); return; }
+          cur.add(a[i]);
+          subsets(a, i + 1, cur, out);
+          cur.remove(cur.size() - 1);
+          subsets(a, i + 1, cur, out);
+      }
+    options:
+      - "It needs a `visited` array"
+      - "It adds the same `cur` list object every time, and by the end it's empty; add a copy: `out.add(new ArrayList<>(cur))`"
+      - "`remove` deletes the wrong element"
+      - "The base case is wrong"
+    answer: 1
+    explain: "`out` holds references. Every entry points to the one `cur` list, which ends up empty after the last un-choose step."
+  - id: q13-no-base
+    kind: mcq
+    prompt: "A recursive `fact(n)` only stops at `n == 0`. What happens when you call `fact(-1)`?"
+    options:
+      - "It returns 0"
+      - "It throws `StackOverflowError` because the base case is never reached"
+      - "It loops forever without an error"
+      - "It returns 1"
+    answer: 1
+    explain: "Recursion that never reaches its base case keeps adding stack frames until the stack runs out. Validate input, or make the base case `n <= 0`."
+  - id: q13-naive-fib
+    kind: mcq
+    prompt: "About how many calls does naive recursive `fib(n)` make?"
+    options:
+      - "O(n²)"
+      - "O(n log n)"
+      - "O(n)"
+      - "Exponential, roughly 1.6ⁿ"
+    answer: 3
+    explain: "Each call branches twice and the same subproblems are recomputed over and over. Memoization brings it down to O(n), which is where Week 24 picks up."

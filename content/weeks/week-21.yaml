@@ -1,7 +1,7 @@
 week: 21
 phase: 4
 title: "Graphs II: Shortest Paths and MSTs"
-summary: Weighted graphs. Dijkstra, Bellman-Ford and Floyd-Warshall for shortest paths, and Prim and Kruskal for minimum spanning trees.
+summary: Weighted graphs. Dijkstra, Bellman-Ford and Floyd-Warshall for shortest paths, Prim and Kruskal for minimum spanning trees, and loading a graph from a file for the checkpoint.
 chapters: ["Ch 22 java.io", "Ch 23 NIO (for the checkpoint)"]
 concepts:
   - id: dijkstra
@@ -27,6 +27,13 @@ concepts:
       - { title: "Kruskal's minimum spanning tree algorithm", url: "https://www.geeksforgeeks.org/kruskals-minimum-spanning-tree-algorithm-greedy-algo-2/" }
       - { title: "Prim's minimum spanning tree algorithm", url: "https://www.geeksforgeeks.org/prims-minimum-spanning-tree-mst-greedy-algo-5/" }
       - { title: "MST visualisation (VisuAlgo)", url: "https://visualgo.net/en/mst" }
+  - id: graph-input-files
+    title: Reading a graph from a file
+    summary: "For the checkpoint you'll load stations and edges from disk. Read lines with `Files.readAllLines(path)` or `Files.lines(path)` (Week 16), skip blank lines and `#` comments, `split` each line on a delimiter, and parse with `Integer.parseInt`. Report the line number when a line is malformed. Map station names to integer ids with a `HashMap<String, Integer>` so your graph code can work with plain `int` arrays. For very large inputs, a `BufferedReader` with manual parsing is much faster than `Scanner`."
+    resources:
+      - { title: "Different ways of reading a text file in Java", url: "https://www.geeksforgeeks.org/different-ways-reading-text-file-java/" }
+      - { title: "Fast I/O in Java for competitive programming", url: "https://www.geeksforgeeks.org/fast-io-in-java-in-competitive-programming/" }
+      - { title: "Reading, writing and creating files (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/io/file.html" }
 exercises:
   - id: w21-shortest-paths
     title: Add weighted algorithms to your `Graph`
@@ -42,7 +49,96 @@ exercises:
     hints:
       - "Dijkstra's queue: `PriorityQueue<long[]>` of `{dist, node}` ordered by `dist`; skip an entry when `dist > best[node]`."
       - "Use `Long.MAX_VALUE / 2` for infinity so `inf + weight` can't overflow."
+  - id: w21-graph-from-file
+    title: Load a weighted graph from a file and query it
+    level: medium
+    prompt: |
+      This is the first piece of the Metro route planner checkpoint. Read a file where each line is `from,to,minutes`, blank lines and lines starting with `#` are ignored, and station names may contain spaces.
+      1. Map each station name to an integer id, then build your weighted `Graph`.
+      2. For a `from` and `to` given as arguments, print the fastest route and its total time using Dijkstra.
+      3. If a line is malformed (wrong number of fields, or a non-numeric or negative time), print `line N: <reason>` and skip it, but keep loading the rest.
+      4. Treat edges as two-way unless the line ends with `,oneway`.
+    example: |
+      # metro.csv
+      Central,Park Street,4
+      Park Street,Museum,3
+      Central,Museum,9
+      Museum,Airport,12,oneway
+      Airport,Central,abc
+
+      $ java Route metro.csv Central Airport
+      line 6: time "abc" is not a number
+      Central -> Park Street -> Museum -> Airport (19 min)
+    hints:
+      - "`Files.readAllLines(Path.of(file))` and a line counter give you the line numbers for free."
+      - "`line.split(\",\")` then `.strip()` each part; check the array length before using it."
+      - "Keep a `List<String>` from id back to name so you can print the route."
+    resources:
+      - { title: "Dijkstra's shortest path algorithm", url: "https://www.geeksforgeeks.org/dijkstras-shortest-path-algorithm-greedy-algo-7/" }
+      - { title: "Different ways of reading a text file in Java", url: "https://www.geeksforgeeks.org/different-ways-reading-text-file-java/" }
 problems:
   - { id: network-delay-time, title: Network Delay Time, level: medium, leetcode: "https://leetcode.com/problems/network-delay-time/" }
   - { id: cheapest-flights-k-stops, title: Cheapest Flights Within K Stops, level: medium, leetcode: "https://leetcode.com/problems/cheapest-flights-within-k-stops/" }
   - { id: min-cost-connect-points, title: Min Cost to Connect All Points (MST), level: medium, leetcode: "https://leetcode.com/problems/min-cost-to-connect-all-points/" }
+quiz:
+  - id: q21-negative-dijkstra
+    kind: mcq
+    prompt: "Why can Dijkstra's algorithm give wrong answers when some edge weights are negative?"
+    options:
+      - "It loops forever"
+      - "The priority queue can't store negative numbers"
+      - "It works fine with negative weights"
+      - "Once a vertex is popped, its distance is treated as final, but a negative edge found later could still make it shorter"
+    answer: 3
+    explain: "Use Bellman-Ford when there are negative weights. Dijkstra's greedy step depends on distances only ever growing along a path."
+  - id: q21-bellman-cycle
+    kind: mcq
+    prompt: "How does Bellman-Ford detect a negative cycle?"
+    options:
+      - "It runs DFS first"
+      - "It can't detect one"
+      - "After V − 1 rounds of relaxing every edge, it checks whether any edge can still be relaxed"
+      - "It counts how many times each vertex is visited"
+    answer: 2
+    explain: "A shortest path without cycles uses at most V − 1 edges. If any distance can still improve after that many rounds, a negative cycle must be reachable."
+  - id: q21-dijkstra-cost
+    kind: mcq
+    prompt: "What is the running time of Dijkstra's algorithm using a binary-heap `PriorityQueue`?"
+    options:
+      - "O(V · E)"
+      - "O(E)"
+      - "O((V + E) log V)"
+      - "O(V²)"
+    answer: 2
+    explain: "Each edge can add a heap entry, and each heap operation is O(log V). Floyd-Warshall, by comparison, is O(V³) for all pairs."
+  - id: q21-kruskal
+    kind: mcq
+    prompt: "Kruskal's algorithm sorts the edges by weight and adds each one, unless…"
+    options:
+      - "one of its endpoints is a leaf"
+      - "it's heavier than the average edge"
+      - "it would join two vertices that are already connected, which union-find checks"
+      - "the tree already has V edges"
+    answer: 2
+    explain: "Adding an edge inside one component would create a cycle. A spanning tree needs exactly V − 1 edges."
+  - id: q21-stale-entries
+    kind: bug
+    prompt: "This Dijkstra loop gives correct distances but does unnecessary work. What's missing?"
+    code: |2
+      while (!pq.isEmpty()) {
+          int[] top = pq.poll();          // {vertex, distance}
+          int u = top[0];
+          for (int[] e : adj.get(u)) {      // {to, weight}
+              if (dist[u] + e[1] < dist[e[0]]) {
+                  dist[e[0]] = dist[u] + e[1];
+                  pq.add(new int[]{e[0], dist[e[0]]});
+              }
+          }
+      }
+    options:
+      - "A `visited` set for the start vertex"
+      - "It should use a `Stack`"
+      - "`dist` must start at 0"
+      - "A check that skips stale queue entries: `if (top[1] > dist[u]) continue;`"
+    answer: 3
+    explain: "Java's `PriorityQueue` has no decrease-key, so a vertex can be queued several times. Without the check, outdated entries scan all of the vertex's edges again."

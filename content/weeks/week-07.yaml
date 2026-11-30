@@ -1,7 +1,7 @@
 week: 7
 phase: 1
 title: Exceptions, Enums, Autoboxing and Annotations
-summary: Handling failure properly, enums that carry behaviour, and the autoboxing traps that show up in interviews and real bugs.
+summary: Handling failure properly, enums that carry behaviour, the autoboxing traps that show up in interviews and real bugs, and what annotations like `@Override` do for you.
 chapters: ["Ch 10 Exception Handling", "Ch 12 Enumerations, Autoboxing, Annotations"]
 concepts:
   - id: checked-unchecked
@@ -33,6 +33,12 @@ concepts:
     resources:
       - { title: "Autoboxing and unboxing in Java", url: "https://www.geeksforgeeks.org/autoboxing-unboxing-java/" }
       - { title: "Autoboxing and unboxing (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html" }
+  - id: annotations
+    title: Annotations
+    summary: "Annotations are metadata attached to code with `@`. The built-in ones are checks the compiler enforces for you: `@Override` fails the build if the method doesn't really override anything, `@FunctionalInterface` fails if an interface gains a second abstract method, `@Deprecated` warns callers, and `@SuppressWarnings` silences a named warning. You can declare your own with `@interface`. Its `@Retention` says whether the annotation survives to run time, where reflection or frameworks like JUnit (`@Test`) and Spring read it."
+    resources:
+      - { title: "Annotations in Java", url: "https://www.geeksforgeeks.org/annotations-in-java/" }
+      - { title: "Annotations (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/annotations/index.html" }
 exercises:
   - id: w07-insufficient-funds
     title: "Custom `InsufficientFundsException`"
@@ -79,3 +85,107 @@ exercises:
       - "Unboxing `null` calls `e.intValue()` on null."
     resources:
       - { title: "Autoboxing and unboxing in Java", url: "https://www.geeksforgeeks.org/autoboxing-unboxing-java/" }
+problems:
+  - { id: roman-to-integer, title: "Roman to Integer (enum with values)", level: easy, leetcode: "https://leetcode.com/problems/roman-to-integer/" }
+  - { id: integer-to-roman, title: "Integer to Roman", level: medium, leetcode: "https://leetcode.com/problems/integer-to-roman/" }
+  - { id: string-to-integer-atoi, title: "String to Integer (atoi): every edge case", level: medium, leetcode: "https://leetcode.com/problems/string-to-integer-atoi/" }
+quiz:
+  - id: q07-finally-return
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      static int f() {
+          try {
+              return 1;
+          } finally {
+              System.out.print("F ");
+          }
+      }
+
+      System.out.println(f());
+    options:
+      - "1 F"
+      - "1"
+      - "F 1"
+      - "F"
+    answer: 2
+    explain: "The `return` value is computed first, then `finally` runs before the method actually returns, and then the caller prints 1."
+  - id: q07-integer-cache
+    kind: output
+    prompt: "What does this print (with default JVM settings)?"
+    code: |2
+      Integer a = 127, b = 127;
+      Integer c = 128, d = 128;
+      System.out.println((a == b) + " " + (c == d));
+    options:
+      - "true true"
+      - "false false"
+      - "true false"
+      - "false true"
+    answer: 2
+    explain: "Autoboxing reuses cached `Integer` objects for -128 to 127, so `a == b` compares the same object. 128 is boxed into two different objects. Compare boxed values with `equals`."
+  - id: q07-checked
+    kind: mcq
+    prompt: "Which of these is a **checked** exception, one the compiler makes you catch or declare?"
+    options:
+      - "`IOException`"
+      - "`IllegalArgumentException`"
+      - "`NullPointerException`"
+      - "`ArrayIndexOutOfBoundsException`"
+    answer: 0
+    explain: "Subclasses of `RuntimeException` (and `Error`) are unchecked. `IOException` extends `Exception` directly, so it's checked."
+  - id: q07-catch-order
+    kind: bug
+    prompt: "Why doesn't this compile?"
+    code: |2
+      try {
+          readFile();
+      } catch (Exception e) {
+          log(e);
+      } catch (IOException e) {
+          retry();
+      }
+    options:
+      - "`IOException` must be declared with `throws`"
+      - "The `IOException` block is unreachable, because `Exception` already catches it; put the more specific `catch` first"
+      - "You can't have two `catch` blocks"
+      - "`log` must rethrow"
+    answer: 1
+    explain: "`catch` blocks are tried top to bottom. A subclass after its superclass can never run, so the compiler rejects it."
+  - id: q07-unbox-null
+    kind: output
+    prompt: "What happens?"
+    code: |2
+      Integer n = null;
+      int m = n;
+    options:
+      - "`m` is `null`"
+      - "It throws `NullPointerException`"
+      - "`m` is 0"
+      - "It doesn't compile"
+    answer: 1
+    explain: "Unboxing calls `n.intValue()` behind the scenes, and calling it on `null` throws. This often shows up as `map.get(key)` assigned to an `int`."
+  - id: q07-override
+    kind: mcq
+    prompt: "What does `@Override` do?"
+    options:
+      - "Lets a subclass call the parent's private methods"
+      - "Makes the method `final`"
+      - "Makes a method run faster"
+      - "Makes the compiler fail if the method doesn't actually override or implement a supertype method"
+    answer: 3
+    explain: "It catches typos and wrong parameter types, such as `equals(P o)` instead of `equals(Object o)`, which would silently be an overload instead."
+  - id: q07-enum
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      enum Size { S, M, L }
+
+      System.out.println(Size.valueOf("M").ordinal() + " " + Size.L.compareTo(Size.S));
+    options:
+      - "1 1"
+      - "2 2"
+      - "1 2"
+      - "M L"
+    answer: 2
+    explain: "`ordinal()` is the zero-based position in the declaration, so `M` is 1. `Enum.compareTo` compares ordinals: `L` (2) minus `S` (0) gives 2."

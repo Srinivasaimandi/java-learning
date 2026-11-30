@@ -1,9 +1,23 @@
 week: 4
 phase: 1
 title: Classes and Methods
-summary: Objects, constructors, static members, access control, nested classes, varargs and your first recursive methods.
+summary: What OOP is, encapsulation, constructors, static members, access control, nested classes, varargs and your first recursive methods.
 chapters: ["Ch 6 Introducing Classes", "Ch 7 A Closer Look at Methods & Classes"]
 concepts:
+  - id: oop-intro
+    title: Classes, objects and the four pillars of OOP
+    summary: "A **class** is a blueprint (fields for state, methods for behaviour). An **object** is one instance of it, created with `new`. OOP rests on four ideas you'll meet over the next three weeks: **encapsulation** (this week), **inheritance** and **polymorphism** (Week 5), and **abstraction** (Weeks 5 and 6)."
+    resources:
+      - { title: "Object-oriented programming (OOPs) concepts in Java", url: "https://www.geeksforgeeks.org/object-oriented-programming-oops-concept-in-java/" }
+      - { title: "Classes and objects in Java", url: "https://www.geeksforgeeks.org/classes-objects-java/" }
+      - { title: "Object-oriented programming concepts (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/concepts/index.html" }
+      - { title: "Classes and objects (dev.java)", url: "https://dev.java/learn/oop/" }
+  - id: encapsulation
+    title: Encapsulation
+    summary: "Keep fields `private` and let other code change state only through methods that check the rules (getters, plus setters or better, meaningful operations like `deposit`). The class can then guarantee its invariants, such as a balance that is never negative, and change its internals without breaking callers. Don't return a mutable internal array or list directly; return a copy."
+    resources:
+      - { title: "Encapsulation in Java", url: "https://www.geeksforgeeks.org/encapsulation-in-java/" }
+      - { title: "Controlling access (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html" }
   - id: constructors
     title: Constructors
     summary: "A constructor initialises a new object. If you write none, Java adds a no-arg default; once you write one, it doesn't. Chain constructors with `this(...)` to avoid duplicating setup."
@@ -69,6 +83,25 @@ exercises:
       - "`String.format(\"ACC-%04d\", ++nextId)` pads with zeros."
       - "Why cents in a `long`? Try `0.1 + 0.2` in jshell."
       - "Format money with `String.format(\"$%d.%02d\", balance / 100, balance % 100)`."
+  - id: w04-encapsulation
+    title: "Encapsulation: an immutable `Temperature` and a defensive `Playlist`"
+    level: easy
+    prompt: |
+      1. Write `Temperature` with a private `final double celsius`. The constructor rejects values below -273.15 with `IllegalArgumentException`. Give it `getCelsius()`, `getFahrenheit()` and `withCelsius(double)`, which returns a **new** object instead of changing this one. There are no setters.
+      2. Write `Playlist` holding a private `String[] songs` (capacity 10) and an `int count`. Give it `add(String)` (reject `null` and blank titles, and return `false` when full), `size()` and `getSongs()`.
+      3. Show the bug first: make `getSongs()` return the array field itself, then from outside do `p.getSongs()[0] = null` and print the playlist. Fix it by returning `Arrays.copyOf(songs, count)`, and show that the outside change no longer reaches the playlist.
+    example: |
+      new Temperature(-300);              // IllegalArgumentException
+      var t = new Temperature(100);
+      t.getFahrenheit();                  // 212.0
+      t.withCelsius(0).getCelsius();      // 0.0, and t is still 100
+      p.getSongs()[0] = null;             // before fix: first song wiped; after fix: playlist unchanged
+    hints:
+      - "`final` fields must be assigned exactly once, in the constructor."
+      - "Fahrenheit = celsius × 9 / 5 + 32."
+      - "Returning the field hands out a reference to *your* array. A copy gives the caller their own array."
+    resources:
+      - { title: "Encapsulation in Java", url: "https://www.geeksforgeeks.org/encapsulation-in-java/" }
   - id: w04-array-stack
     title: "`Stack` backed by an array"
     level: easy
@@ -107,3 +140,79 @@ exercises:
     resources:
       - { title: "Program for nth Fibonacci number", url: "https://www.geeksforgeeks.org/program-for-nth-fibonacci-number/" }
       - { title: "Write a program to calculate pow(x, n)", url: "https://www.geeksforgeeks.org/write-a-c-program-to-calculate-powxn/" }
+problems:
+  - { id: design-parking-system, title: "Design Parking System", level: easy, leetcode: "https://leetcode.com/problems/design-parking-system/" }
+  - { id: design-an-ordered-stream, title: "Design an Ordered Stream", level: easy, leetcode: "https://leetcode.com/problems/design-an-ordered-stream/" }
+  - { id: fibonacci-number, title: "Fibonacci Number (recursion)", level: easy, leetcode: "https://leetcode.com/problems/fibonacci-number/" }
+  - { id: simple-bank-system, title: "Simple Bank System (encapsulation)", level: medium, leetcode: "https://leetcode.com/problems/simple-bank-system/" }
+quiz:
+  - id: q04-static-counter
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      class Counter {
+          static int total = 0;
+          int mine = 0;
+          Counter() { total++; mine++; }
+      }
+
+      Counter a = new Counter();
+      Counter b = new Counter();
+      System.out.println(Counter.total + " " + a.mine + " " + b.mine);
+    options:
+      - "2 2 2"
+      - "2 1 1"
+      - "2 1 2"
+      - "1 1 1"
+    answer: 1
+    explain: "`total` is `static`, so there's one copy shared by every `Counter`. `mine` is an instance field, so each object has its own."
+  - id: q04-shadowed-field
+    kind: bug
+    prompt: "`new Point(5).getX()` returns 0. Why?"
+    code: |2
+      class Point {
+          private int x;
+          Point(int x) { x = x; }
+          int getX() { return x; }
+      }
+    options:
+      - "`x = x` assigns the parameter to itself; it should be `this.x = x`"
+      - "Fields can't be `private`"
+      - "Constructors can't take parameters named like fields"
+      - "`getX` needs to be `static`"
+    answer: 0
+    explain: "Inside the constructor, the parameter `x` hides the field `x`. `this.x` refers to the field explicitly."
+  - id: q04-encapsulation
+    kind: mcq
+    prompt: "Which design best guarantees a `BankAccount` balance can never go negative?"
+    options:
+      - "A `public long balance` field"
+      - "A `private` balance, changed only by `deposit` and `withdraw` methods that check the amount"
+      - "A `private` balance with a `public setBalance(long)` setter"
+      - "A `protected` balance field"
+    answer: 1
+    explain: "Encapsulation means the class controls every change to its state. A plain setter lets callers write any value, so the rule can't be enforced in one place."
+  - id: q04-overload
+    kind: mcq
+    prompt: "Which pair of methods can **not** both be declared in the same class?"
+    options:
+      - "`int f(int a)` and `int f(long a)`"
+      - "`void f()` and `void f(int... a)`"
+      - "`int f(int a)` and `long f(int a)`"
+      - "`void f(String s)` and `void f(Object o)`"
+    answer: 2
+    explain: "Overloads must differ in their parameter lists. Two methods that differ only in return type are a compile error, because a call like `f(1)` couldn't choose between them."
+  - id: q04-recursion
+    kind: output
+    prompt: "What does `f(6)` return?"
+    code: |2
+      static int f(int n) {
+          return n <= 1 ? n : f(n - 1) + f(n - 2);
+      }
+    options:
+      - "5"
+      - "13"
+      - "8"
+      - "6"
+    answer: 2
+    explain: "This is Fibonacci: 0, 1, 1, 2, 3, 5, 8 for n = 0 to 6."

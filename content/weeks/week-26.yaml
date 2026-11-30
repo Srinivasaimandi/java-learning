@@ -1,8 +1,8 @@
 week: 26
 phase: 6
-title: Modules, Networking, Regex and Capstone
-summary: The remaining platform pieces you'll need for the capstone, then build it and review your weak spots.
-chapters: ["Ch 16 Modules", "Ch 24 Networking", "Ch 31 Regular Expressions"]
+title: Modules, Networking, Regex, JDBC and Capstone
+summary: The remaining platform pieces (modules, networking, regex and database access with JDBC), then build the capstone and review your weak spots.
+chapters: ["Ch 16 Modules", "Ch 24 Networking", "Ch 31 Regular Expressions", "JDBC (not in the book; use the Oracle tutorial)"]
 concepts:
   - id: modules
     title: Modules
@@ -22,7 +22,39 @@ concepts:
     resources:
       - { title: "Regular expressions in Java", url: "https://www.geeksforgeeks.org/regular-expressions-in-java/" }
       - { title: "Regular expressions (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/regex/index.html" }
+  - id: jdbc
+    title: JDBC
+    summary: "JDBC is Java's standard API for SQL databases. You add the database's driver, get a `Connection` from `DriverManager.getConnection(url, user, password)`, run SQL through a `PreparedStatement` with `?` placeholders, and read rows from a `ResultSet` with `next()` and `getString`/`getInt`. Never build SQL by concatenating user input, because that is how SQL injection happens. Close the connection, statement and result set with try-with-resources. Group related writes in a transaction with `setAutoCommit(false)`, `commit()` and `rollback()`. Real apps use a connection pool such as HikariCP instead of opening a new connection per query."
+    resources:
+      - { title: "Introduction to JDBC", url: "https://www.geeksforgeeks.org/introduction-to-jdbc/" }
+      - { title: "Establishing a JDBC connection in Java", url: "https://www.geeksforgeeks.org/establishing-jdbc-connection-in-java/" }
+      - { title: "How to use PreparedStatement in Java", url: "https://www.geeksforgeeks.org/how-to-use-preparedstatement-in-java/" }
+      - { title: "JDBC basics (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/jdbc/basics/index.html" }
 exercises:
+  - id: w26-jdbc-todo
+    title: "A to-do list stored in a database (JDBC)"
+    level: medium
+    prompt: |
+      Build a small command-line to-do app backed by an embedded **H2** database, so there's no server to install. Add `com.h2database:h2` to a Maven or Gradle project.
+      1. Connect with `jdbc:h2:./todo` and create a table if it doesn't exist: `id` (auto-increment), `title`, `done` (boolean) and `created_at` (timestamp).
+      2. Write a `TodoRepository` class with `add(String title)`, `List<Todo> findAll()`, `markDone(long id)` and `delete(long id)`. Every query uses a `PreparedStatement`; `Todo` is a record.
+      3. Show SQL injection: write a deliberately broken `findByTitleUnsafe(String)` that concatenates input into the SQL, and pass it `' OR '1'='1`. Then show the `PreparedStatement` version returns nothing for the same input.
+      4. Add `addAll(List<String> titles)` that inserts several rows in **one transaction**. Make it fail halfway (for example with a title over the column's length limit) and show that `rollback()` leaves the table unchanged.
+    example: |
+      $ java -jar todo.jar add "Read chapter 24"
+      added #1
+      $ java -jar todo.jar list
+      [ ] 1 Read chapter 24
+      $ java -jar todo.jar done 1
+      $ java -jar todo.jar list
+      [x] 1 Read chapter 24
+    hints:
+      - "`stmt.executeUpdate()` returns how many rows changed. Use it to report \"no such id\"."
+      - "Get the generated id with `prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)` and then `getGeneratedKeys()`."
+      - "Put the connection, the statement and the result set all in try-with-resources."
+    resources:
+      - { title: "How to use PreparedStatement in Java", url: "https://www.geeksforgeeks.org/how-to-use-preparedstatement-in-java/" }
+      - { title: "Using transactions (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/jdbc/basics/transactions.html" }
   - id: w26-capstone
     title: Build the capstone
     level: hard
@@ -47,3 +79,79 @@ exercises:
       1. Re-read the concept card and one article.
       2. Re-solve one problem from that week **from memory**, timed (30 minutes).
       3. Write a 5-line summary of what finally made it click.
+problems:
+  - { id: defanging-an-ip-address, title: "Defanging an IP Address", level: easy, leetcode: "https://leetcode.com/problems/defanging-an-ip-address/" }
+  - { id: validate-ip-address, title: "Validate IP Address (regex)", level: medium, leetcode: "https://leetcode.com/problems/validate-ip-address/" }
+  - { id: valid-number, title: "Valid Number (regex)", level: hard, stretch: true, leetcode: "https://leetcode.com/problems/valid-number/" }
+  - { id: combine-two-tables, title: "Combine Two Tables (SQL, for JDBC)", level: easy, leetcode: "https://leetcode.com/problems/combine-two-tables/" }
+  - { id: employees-earning-more-than-their-managers, title: "Employees Earning More Than Their Managers (SQL)", level: easy, leetcode: "https://leetcode.com/problems/employees-earning-more-than-their-managers/" }
+  - { id: second-highest-salary, title: "Second Highest Salary (SQL)", level: medium, leetcode: "https://leetcode.com/problems/second-highest-salary/" }
+quiz:
+  - id: q26-prepared
+    kind: mcq
+    prompt: "Why use a `PreparedStatement` with `?` placeholders instead of building SQL by concatenating strings?"
+    options:
+      - "Values are sent separately from the SQL, so input can't change the query (which prevents SQL injection), and the database can reuse the statement"
+      - "It caches query results"
+      - "It's the only way to run a `SELECT`"
+      - "It makes the connection secure"
+    answer: 0
+    explain: "Concatenated input becomes part of the SQL text. A placeholder value is always treated as data, never as SQL."
+  - id: q26-injection
+    kind: bug
+    prompt: "What's dangerous about this code?"
+    code: |2
+      String sql = "SELECT * FROM users WHERE name = '" + name + "'";
+      ResultSet rs = conn.createStatement().executeQuery(sql);
+    options:
+      - "SQL injection: a name like `' OR '1'='1` returns every user. Nothing is closed either."
+      - "`createStatement` is deprecated"
+      - "`ResultSet` can't be used with `SELECT *`"
+      - "Nothing; the quotes protect it"
+    answer: 0
+    explain: "Use `conn.prepareStatement(\"SELECT * FROM users WHERE name = ?\")` with `setString(1, name)`, inside try-with-resources."
+  - id: q26-rollback
+    kind: mcq
+    prompt: "You call `setAutoCommit(false)` and run two updates, and the second throws. What should the `catch` block do?"
+    options:
+      - "Close the connection, which commits it"
+      - "Nothing; the first update is undone automatically"
+      - "Call `commit()` to save the first update"
+      - "Call `conn.rollback()` so the first update is undone as well"
+    answer: 3
+    explain: "A transaction is all or nothing only if you roll back on failure. Whether closing an uncommitted connection commits or rolls back depends on the driver, so don't rely on it."
+  - id: q26-regex
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      Matcher m = Pattern.compile("(?<key>\\w+)=(?<val>\\d+)").matcher("a=1, b=x, c=22");
+      while (m.find()) {
+          System.out.print(m.group("key") + m.group("val") + " ");
+      }
+    options:
+      - "a=1 c=22"
+      - "a1 bx c22"
+      - "a1 b c22"
+      - "a1 c22"
+    answer: 3
+    explain: "`find()` looks for each match in turn. `b=x` doesn't match because `\\d+` needs digits. Named groups are read back with `group(\"key\")`."
+  - id: q26-exports
+    kind: mcq
+    prompt: "What does `exports com.shop.api;` in `module-info.java` do?"
+    options:
+      - "Makes the public types in that package usable by other modules; packages that aren't exported stay hidden, even their public classes"
+      - "Exports the package as a JAR"
+      - "Makes every class in the module public"
+      - "Publishes the module to Maven Central"
+    answer: 0
+    explain: "This is strong encapsulation: `public` alone no longer means visible everywhere once you use modules."
+  - id: q26-accept
+    kind: mcq
+    prompt: "What does `serverSocket.accept()` do?"
+    options:
+      - "Starts a new thread automatically"
+      - "Sends a response to every client"
+      - "Blocks until a client connects, then returns a `Socket` for that connection"
+      - "Accepts a file upload"
+    answer: 2
+    explain: "A server usually loops on `accept()` and hands each `Socket` to another thread. With virtual threads, one thread per connection is fine."

@@ -53,3 +53,66 @@ exercises:
     hints:
       - "A switch expression fits the factory: `return switch (type) { case \"card\" -> new CardPayment(...); ... };`"
       - "Ask yourself: what would you change to add `UpiPayment`? Ideally, one new class and one line in the factory."
+problems:
+  - { id: sort-the-people, title: "Sort the People", level: easy, leetcode: "https://leetcode.com/problems/sort-the-people/" }
+  - { id: sort-integers-by-the-number-of-1-bits, title: "Sort Integers by The Number of 1 Bits (Comparator)", level: easy, leetcode: "https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/" }
+  - { id: sort-array-by-increasing-frequency, title: "Sort Array by Increasing Frequency (two-key Comparator)", level: easy, leetcode: "https://leetcode.com/problems/sort-array-by-increasing-frequency/" }
+  - { id: largest-number, title: "Largest Number (custom Comparator)", level: medium, leetcode: "https://leetcode.com/problems/largest-number/" }
+quiz:
+  - id: q06-interface-members
+    kind: mcq
+    prompt: "Which of these can an interface **not** contain?"
+    options:
+      - "Instance fields (per-object state)"
+      - "`private` methods (Java 9+)"
+      - "`default` methods"
+      - "`static` methods"
+    answer: 0
+    explain: "Interface fields are always `public static final` constants. Interfaces describe behaviour; per-object state belongs in classes."
+  - id: q06-comparator-chain
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      String[] xs = {"pear", "fig", "apple", "kiwi"};
+      Arrays.sort(xs, Comparator.comparing(String::length)
+              .thenComparing(Comparator.reverseOrder()));
+      System.out.println(Arrays.toString(xs));
+    options:
+      - "[fig, kiwi, pear, apple]"
+      - "[fig, pear, kiwi, apple]"
+      - "[apple, kiwi, pear, fig]"
+      - "[fig, apple, kiwi, pear]"
+    answer: 1
+    explain: "It sorts by length first (fig 3, pear and kiwi 4, apple 5). Ties use reverse alphabetical order, so `pear` comes before `kiwi`."
+  - id: q06-subtract-compare
+    kind: bug
+    prompt: "What's wrong with this comparator for `Integer` values?"
+    code: |2
+      Comparator<Integer> byValue = (a, b) -> a - b;
+    options:
+      - "Comparators must return only -1, 0 or 1"
+      - "It sorts in descending order"
+      - "`a - b` can overflow when the values are large with opposite signs, giving the wrong sign"
+      - "Nothing; it's the standard idiom"
+    answer: 2
+    explain: "For example, `Integer.MIN_VALUE - 1` overflows to a large positive number. Use `Integer.compare(a, b)` or `Comparator.naturalOrder()`."
+  - id: q06-default-clash
+    kind: mcq
+    prompt: "A class implements interfaces `A` and `B`, and both declare `default void hello()`. What happens?"
+    options:
+      - "`A`'s version wins because it's listed first"
+      - "It won't compile until the class overrides `hello()`; it can call `A.super.hello()` inside"
+      - "Both versions run"
+      - "It throws an exception at run time"
+    answer: 1
+    explain: "Java refuses to guess between two default methods with the same signature. You must override the method and pick one, or combine them."
+  - id: q06-package-private
+    kind: mcq
+    prompt: "A class with no access modifier, in package `shop`, can be used from…"
+    options:
+      - "subclasses only"
+      - "classes in `shop` only, not `shop.cart`"
+      - "classes in `shop` and its subpackages such as `shop.cart`"
+      - "any class"
+    answer: 1
+    explain: "Package-private means the same package exactly. Java has no subpackages as far as access goes: `shop.cart` is a completely separate package."

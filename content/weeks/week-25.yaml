@@ -95,3 +95,83 @@ exercises:
     hints:
       - "With 100 platform threads, 10,000 one-second tasks take about 100 seconds."
       - "A sleeping virtual thread releases its carrier thread, so they all sleep at the same time."
+problems:
+  - { id: print-in-order, title: "Print in Order", level: easy, leetcode: "https://leetcode.com/problems/print-in-order/" }
+  - { id: print-foobar-alternately, title: "Print FooBar Alternately", level: medium, leetcode: "https://leetcode.com/problems/print-foobar-alternately/" }
+  - { id: print-zero-even-odd, title: "Print Zero Even Odd", level: medium, leetcode: "https://leetcode.com/problems/print-zero-even-odd/" }
+  - { id: building-h2o, title: "Building H2O", level: medium, leetcode: "https://leetcode.com/problems/building-h2o/" }
+  - { id: fizz-buzz-multithreaded, title: "Fizz Buzz Multithreaded", level: medium, leetcode: "https://leetcode.com/problems/fizz-buzz-multithreaded/" }
+  - { id: the-dining-philosophers, title: "The Dining Philosophers", level: medium, stretch: true, leetcode: "https://leetcode.com/problems/the-dining-philosophers/" }
+quiz:
+  - id: q25-race
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      int[] count = {0};
+      Runnable r = () -> {
+          for (int i = 0; i < 100_000; i++) count[0]++;
+      };
+      Thread a = new Thread(r), b = new Thread(r);
+      a.start(); b.start();
+      a.join(); b.join();
+      System.out.println(count[0]);
+    options:
+      - "It throws `ConcurrentModificationException`"
+      - "Always 200000"
+      - "Always 100000"
+      - "Usually less than 200000, and different from run to run"
+    answer: 3
+    explain: "`count[0]++` is a read, an add and a write. When two threads interleave those steps, increments get lost. Use an `AtomicInteger`, `synchronized`, or `LongAdder`."
+  - id: q25-run-vs-start
+    kind: bug
+    prompt: "The task runs, but nothing happens concurrently. Why?"
+    code: |2
+      Thread t = new Thread(task);
+      t.run();
+    options:
+      - "`Thread` needs `join()` first"
+      - "The thread needs a name"
+      - "`run()` executes the task on the **current** thread; `start()` is what creates a new thread"
+      - "`task` must extend `Thread`"
+    answer: 2
+    explain: "`start()` asks the JVM for a new thread, which then calls `run()`. Calling `run()` yourself is just a normal method call."
+  - id: q25-volatile
+    kind: mcq
+    prompt: "What does `volatile` guarantee?"
+    options:
+      - "That the variable is stored on the stack"
+      - "Mutual exclusion, like `synchronized`"
+      - "That `count++` is atomic"
+      - "Visibility and ordering: every read sees the latest write. It doesn't make compound actions like `count++` atomic."
+    answer: 3
+    explain: "`volatile` suits a flag that one thread sets and others read, such as `running = false`. For counters, use the atomic classes."
+  - id: q25-virtual
+    kind: mcq
+    prompt: "When do virtual threads (Java 21) help most?"
+    options:
+      - "Programs with only one task"
+      - "CPU-heavy number crunching"
+      - "Code that needs real-time guarantees"
+      - "Many tasks that spend most of their time blocked on I/O, such as HTTP calls or database queries"
+    answer: 3
+    explain: "Virtual threads are cheap to block, so one thread per request scales to many thousands of requests. They don't add CPU cores, so CPU-bound work doesn't get faster."
+  - id: q25-shutdown
+    kind: mcq
+    prompt: "Why must you `shutdown()` an `ExecutorService` (or use it in try-with-resources, Java 19+)?"
+    options:
+      - "To clear the task queue"
+      - "Otherwise its non-daemon worker threads keep the JVM running after `main` returns"
+      - "It frees the submitted `Future`s"
+      - "Otherwise tasks run twice"
+    answer: 1
+    explain: "The program appears to hang at the end. `close()` (Java 19+) shuts down and waits for submitted tasks to finish."
+  - id: q25-deadlock
+    kind: mcq
+    prompt: "Thread 1 locks A and then B. Thread 2 locks B and then A. What's the simplest reliable fix?"
+    options:
+      - "Make both locks `volatile`"
+      - "Add `Thread.sleep` between the two locks"
+      - "Use more threads"
+      - "Make every thread acquire the locks in the same global order"
+    answer: 3
+    explain: "A deadlock needs a cycle of waiting. A fixed lock order makes a cycle impossible. `tryLock` with a timeout is the other common escape hatch."

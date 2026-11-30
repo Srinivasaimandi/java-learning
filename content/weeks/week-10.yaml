@@ -37,6 +37,26 @@ exercises:
     hints:
       - "Use `System.nanoTime()` before and after; run each version a few times first so the JIT warms up."
       - "If doubling n roughly quadruples the time, that's quadratic."
+  - id: w10-string-toolkit
+    title: Your own string toolkit
+    level: easy
+    prompt: |
+      Write a `Strings` utility class with static methods, and test each one with an empty string, one character and a normal case:
+      - `isPalindrome(String s)`: ignore case and anything that isn't a letter or digit
+      - `reverseWords(String s)`: `"  the sky  is blue "` becomes `"blue is sky the"`
+      - `charFrequency(String s)`: counts of `a`–`z` in an `int[26]`, ignoring case
+      - `titleCase(String s)`: capitalise the first letter of each word
+      Then, in `jshell`, explain each result: `"java" == "java"`, `new String("java") == "java"` and `new String("java").intern() == "java"`.
+    example: |
+      isPalindrome("A man, a plan, a canal: Panama")   -> true
+      reverseWords("  the sky  is blue ")              -> "blue is sky the"
+      titleCase("hello java world")                    -> "Hello Java World"
+    hints:
+      - "`Character.isLetterOrDigit` and `Character.toLowerCase` handle the palindrome filtering."
+      - "`s.trim().split(\"\\\\s+\")` splits on runs of spaces."
+      - "`c - 'a'` turns a lowercase letter into an index from 0 to 25."
+    resources:
+      - { title: "StringBuilder class in Java", url: "https://www.geeksforgeeks.org/stringbuilder-class-in-java-with-examples/" }
 problems:
   - { id: valid-anagram, title: Valid Anagram, level: easy, leetcode: "https://leetcode.com/problems/valid-anagram/", gfg: "https://www.geeksforgeeks.org/check-whether-two-strings-are-anagram-of-each-other/" }
   - { id: valid-palindrome, title: Valid Palindrome, level: easy, leetcode: "https://leetcode.com/problems/valid-palindrome/", gfg: "https://www.geeksforgeeks.org/sentence-palindrome-palindrome-removing-spaces-dots-etc/" }
@@ -44,3 +64,70 @@ problems:
   - { id: string-compression, title: String Compression, level: medium, leetcode: "https://leetcode.com/problems/string-compression/", gfg: "https://www.geeksforgeeks.org/run-length-encoding/" }
   - { id: group-anagrams, title: Group Anagrams, level: medium, leetcode: "https://leetcode.com/problems/group-anagrams/", gfg: "https://www.geeksforgeeks.org/given-a-sequence-of-words-print-all-anagrams-together/" }
   - { id: kmp, title: KMP pattern matching, level: medium, stretch: true, leetcode: "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/", gfg: "https://www.geeksforgeeks.org/kmp-algorithm-for-pattern-searching/" }
+quiz:
+  - id: q10-pool
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      String a = "java";
+      String b = "ja" + "va";
+      String c = "ja";
+      String d = c + "va";
+      System.out.println((a == b) + " " + (a == d) + " " + a.equals(d));
+    options:
+      - "false false true"
+      - "true false true"
+      - "true true true"
+      - "false true true"
+    answer: 1
+    explain: "`\"ja\" + \"va\"` is a compile-time constant, so it's the same pooled string as `a`. `c + \"va\"` is computed at run time and creates a new object. `equals` compares content."
+  - id: q10-immutable
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      String s = "hello";
+      s.toUpperCase();
+      System.out.println(s);
+    options:
+      - "It doesn't compile"
+      - "HELLO"
+      - "hello"
+      - "Hello"
+    answer: 2
+    explain: "Strings are immutable. `toUpperCase()` returns a new string, and this code throws that result away. Write `s = s.toUpperCase();`."
+  - id: q10-concat-loop
+    kind: mcq
+    prompt: "Why is `s += x` inside a loop of n iterations O(n²)?"
+    options:
+      - "The string pool must be searched each time"
+      - "The JIT can't optimise loops"
+      - "Strings are stored in a linked list"
+      - "Each `+=` copies the whole string built so far into a new `String`"
+    answer: 3
+    explain: "Copying 1, 2, …, n characters adds up to about n²/2. `StringBuilder` appends in place, so the loop is O(n) overall."
+  - id: q10-split
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      System.out.println("a,b,,c,".split(",").length);
+    options:
+      - "4"
+      - "6"
+      - "3"
+      - "5"
+    answer: 0
+    explain: "`split` keeps empty strings in the middle (`\"\"` between the two commas) but drops trailing empty strings. Result: `[a, b, , c]`."
+  - id: q10-builder
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      StringBuilder sb = new StringBuilder("abc");
+      sb.reverse().append("!").insert(0, '>');
+      System.out.println(sb);
+    options:
+      - "cba!>"
+      - "cba>!"
+      - ">abc!"
+      - ">cba!"
+    answer: 3
+    explain: "`reverse` gives `cba`, `append` gives `cba!`, and `insert(0, '>')` puts `>` at the front. `StringBuilder` methods change the builder and return it, so calls chain."

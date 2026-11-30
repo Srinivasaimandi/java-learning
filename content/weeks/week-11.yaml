@@ -45,6 +45,27 @@ exercises:
       - "Most bugs are in updating `tail` when you remove the last node or add to an empty list."
       - "For the doubly linked list, sentinel `head` and `tail` nodes that never hold data mean no null checks."
       - "The iterator can be an anonymous class or an inner class that keeps a `Node<T> current`."
+  - id: w11-pointer-drills
+    title: Pointer drills on your own list
+    level: medium
+    prompt: |
+      Add these methods to **your** `SinglyLinkedList<T>` from the implement task. Draw the pointers on paper before coding each one.
+      - `reverse()`: in place, iteratively. Then write `reverseRecursive()`.
+      - `middle()`: one pass, using a slow and a fast pointer
+      - `hasCycle()`: Floyd's tortoise and hare. Build a cycle by hand in a test to check it.
+      - `removeDuplicatesSorted()`: for a sorted list, keep one copy of each value
+      - `kthFromEnd(int k)`: one pass, using two pointers `k` apart
+    example: |
+      1 -> 2 -> 3 -> 4 -> 5       reverse()          -> 5 -> 4 -> 3 -> 2 -> 1
+      1 -> 2 -> 3 -> 4 -> 5       middle()           -> 3
+      1 -> 1 -> 2 -> 3 -> 3       removeDuplicates   -> 1 -> 2 -> 3
+      1 -> 2 -> 3 -> 4 -> 5       kthFromEnd(2)      -> 4
+    hints:
+      - "Reverse needs three references: `prev`, `curr` and `next`. Save `curr.next` before you overwrite it."
+      - "Remember to update `head` and `tail` (if you keep one) after reversing."
+      - "If the fast pointer ever equals the slow pointer, there's a cycle."
+    resources:
+      - { title: "Floyd's cycle-finding algorithm", url: "https://www.geeksforgeeks.org/floyds-cycle-finding-algorithm/" }
 problems:
   - { id: reverse-linked-list, title: Reverse a list (iteratively and recursively), level: easy, leetcode: "https://leetcode.com/problems/reverse-linked-list/", gfg: "https://www.geeksforgeeks.org/reverse-a-linked-list/" }
   - { id: linked-list-cycle, title: Detect a cycle (Floyd), level: easy, leetcode: "https://leetcode.com/problems/linked-list-cycle/", gfg: "https://www.geeksforgeeks.org/detect-loop-in-a-linked-list/" }
@@ -52,3 +73,69 @@ problems:
   - { id: middle-of-list, title: Find the middle node, level: easy, leetcode: "https://leetcode.com/problems/middle-of-the-linked-list/", gfg: "https://www.geeksforgeeks.org/write-a-c-function-to-print-the-middle-of-the-linked-list/" }
   - { id: remove-nth-from-end, title: Remove the Nth node from the end, level: medium, leetcode: "https://leetcode.com/problems/remove-nth-node-from-end-of-list/", gfg: "https://www.geeksforgeeks.org/delete-nth-node-from-the-end-of-the-given-linked-list/" }
   - { id: lru-cache, title: "LRU cache (doubly linked list plus a map, revisited in Week 14)", level: medium, leetcode: "https://leetcode.com/problems/lru-cache/", gfg: "https://www.geeksforgeeks.org/lru-cache-implementation/" }
+quiz:
+  - id: q11-reverse-bug
+    kind: bug
+    prompt: "This was meant to reverse a singly linked list. What does it actually do?"
+    code: |2
+      Node prev = null, curr = head;
+      while (curr != null) {
+          curr.next = prev;
+          prev = curr;
+          curr = curr.next;
+      }
+      head = prev;
+    options:
+      - "It throws `NullPointerException` on the first node"
+      - "It reverses the list correctly"
+      - "It overwrites `curr.next` before saving it, so the loop stops after the first node and the rest of the list is lost"
+      - "It loops forever"
+    answer: 2
+    explain: "After `curr.next = prev`, the old next node is gone. Save it first: `Node next = curr.next;`, then relink, then move to `next`."
+  - id: q11-remove-last
+    kind: mcq
+    prompt: "In a singly linked list with both `head` and `tail` references, which operation is O(n)?"
+    options:
+      - "Remove the last node"
+      - "Remove the first node"
+      - "Add at the front"
+      - "Add at the end"
+    answer: 0
+    explain: "To remove the tail you need the node before it, and the only way to find that is to walk from `head`. A doubly linked list makes this O(1)."
+  - id: q11-iterable
+    kind: mcq
+    prompt: "What must your own `MyList<T>` do before `for (T x : myList)` compiles?"
+    options:
+      - "Override `toString()`"
+      - "Extend `ArrayList<T>`"
+      - "Implement `Iterable<T>`, whose `iterator()` returns an `Iterator<T>`"
+      - "Have a `get(int)` method"
+    answer: 2
+    explain: "The enhanced `for` loop is compiled into calls to `iterator()`, `hasNext()` and `next()`."
+  - id: q11-middle
+    kind: output
+    prompt: "On the list `1 → 2 → 3 → 4`, which value does this return?"
+    code: |2
+      Node slow = head, fast = head;
+      while (fast != null && fast.next != null) {
+          slow = slow.next;
+          fast = fast.next.next;
+      }
+      return slow.val;
+    options:
+      - "3"
+      - "2"
+      - "1"
+      - "4"
+    answer: 0
+    explain: "`fast` moves two steps for every one `slow` moves. On even-length lists, this version stops on the second of the two middle nodes."
+  - id: q11-doubly
+    kind: mcq
+    prompt: "What is the main advantage of a doubly linked list over a singly linked one?"
+    options:
+      - "Random access by index is O(1)"
+      - "Given a node, you can remove it in O(1) and walk backwards, at the cost of an extra pointer per node"
+      - "It's always sorted"
+      - "It uses less memory"
+    answer: 1
+    explain: "This is why an LRU cache uses a hash map plus a doubly linked list: the map finds the node, and the `prev` link lets you unlink it immediately."

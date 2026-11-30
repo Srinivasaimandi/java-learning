@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTheme } from '../lib/theme';
 import { Sidebar } from './Sidebar';
+import { BackupNudge } from './BackupNudge';
 
 const HOME = 'https://srinivasaimandi.github.io/';
 const REPO = 'https://github.com/Srinivasaimandi/java-learning';
@@ -57,6 +58,7 @@ export function Layout() {
         <Sidebar />
         <div className="scrim" onClick={() => setNavOpen(false)} />
         <main>
+          <BackupNudge />
           <Outlet />
           <footer className="site-foot">
             <span>Made by <a href={HOME}>~/srinivasaimandi</a></span>

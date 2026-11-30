@@ -3,6 +3,7 @@ phase: 0
 title: Getting Started
 summary: Install JDK 21, learn what the JVM actually runs, and get a program running three different ways.
 chapters: ["Ch 1 History & Evolution", "Ch 2 Overview", "App. B JShell", "App. C single-file launch"]
+noProblems: "This week is about getting your setup working. Judge problems start in Week 2, once you know types, operators and arrays."
 concepts:
   - id: jvm-jre-jdk
     title: JVM, JRE and JDK
@@ -50,3 +51,73 @@ exercises:
       - "Check your setup first: `java -version` and `javac -version` should both say 21."
       - "The class name must match the file name: `public class Hello` lives in `Hello.java`."
       - "Single-file mode compiles in memory, so no `.class` file is written to disk."
+  - id: w01-args-and-bytecode
+    title: "Command-line arguments, exit codes and a look at bytecode"
+    level: easy
+    prompt: |
+      1. Write `Greet.java`. With no arguments it prints `usage: java Greet <name> [times]` to **standard error** and exits with status 1. Otherwise it prints `Hello, <name>!` once, or `times` times if that's given.
+      2. Run it with no arguments, then check the exit code with `echo $?` (macOS/Linux) or `echo %ERRORLEVEL%` (Windows).
+      3. Compile it and run `javap -c Greet`. Find the `invokevirtual` call to `println` and the `getstatic` for `System.out` in the output.
+      4. Change the code (add a second `println`), but **don't** recompile. Run `java Greet Ana`. Which version runs, and why?
+    example: |
+      $ java Greet.java
+      usage: java Greet <name> [times]
+      $ echo $?
+      1
+      $ java Greet.java Ana 2
+      Hello, Ana!
+      Hello, Ana!
+    hints:
+      - "`System.err.println(...)` writes to standard error; `System.exit(1)` sets the exit code."
+      - "`Integer.parseInt(args[1])` converts the second argument. What happens if someone passes `abc`?"
+      - "`java Greet` (no `.java`) runs the compiled `.class` file, which still has the old bytecode."
+    resources:
+      - { title: "Java main() method explained", url: "https://www.geeksforgeeks.org/java-main-method-public-static-void-main-string-args/" }
+      - { title: "Byte code in Java", url: "https://www.geeksforgeeks.org/byte-code-in-java/" }
+quiz:
+  - id: q01-javac-output
+    kind: mcq
+    prompt: "What does `javac Hello.java` produce?"
+    options:
+      - "`Hello.class`, containing bytecode"
+      - "A native executable for your operating system"
+      - "A `.jar` file"
+      - "Nothing; it compiles and runs the program in memory"
+    answer: 0
+    explain: "`javac` turns source into platform-neutral bytecode in `.class` files. The JVM then runs that bytecode on any operating system."
+  - id: q01-run-only
+    kind: mcq
+    prompt: "A server only needs to *run* a compiled Java program, not build it. What does it need installed?"
+    options:
+      - "A Java runtime (a JVM, which every JDK includes)"
+      - "Just `javac`"
+      - "An IDE such as IntelliJ"
+      - "The `.java` source files"
+    answer: 0
+    explain: "Running bytecode needs only a JVM and the standard library. The compiler and other developer tools come with the JDK."
+  - id: q01-instance-main
+    kind: bug
+    prompt: "On JDK 21 (without preview features), why does `java Hello` refuse to run this?"
+    code: |2
+      public class Hello {
+          public void main(String[] args) {
+              System.out.println("Hi");
+          }
+      }
+    options:
+      - "`main` is not `static`, so the JVM has no object to call it on"
+      - "`args` is never used"
+      - "`println` needs an import"
+      - "The class must be called `Main`"
+    answer: 0
+    explain: "The classic entry point is `public static void main(String[] args)`. Instance `main` methods only became standard in Java 25; on JDK 21 they need `--enable-preview`."
+  - id: q01-single-file
+    kind: mcq
+    prompt: "Which command runs a program **without** writing a `.class` file to disk?"
+    options:
+      - "`java Hello`"
+      - "`java Hello.java`"
+      - "`javap Hello`"
+      - "`javac Hello.java`"
+    answer: 1
+    explain: "Since Java 11, `java Hello.java` compiles the file in memory and runs it. `java Hello` runs an existing `.class` file, and `javap` disassembles one."
