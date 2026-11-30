@@ -45,7 +45,7 @@ LeetCode blocks automated requests, so its links are reported as unverified rath
 ## Stages
 
 - [x] **Stage 1: Roadmap site.** All 26 weeks as structured content, with phase and week pages and progress tracking (export/import as JSON).
-- [x] **Stage 2: Curated resources.** Every concept has a summary and checked articles (GeeksforGeeks first); every exercise has a full task, example and hints; every problem links to GfG and/or LeetCode. Site restyled to match the other ~/srinivasaimandi guides, light by default with a dark toggle.
+- [x] **Stage 2: Curated resources.** Every concept has a summary and checked articles (GeeksforGeeks first); every exercise has a full task, example and hints; every problem links to GfG and/or LeetCode. Light by default with a dark toggle.
 - [ ] **Stage 3: Lessons and quizzes.** Short lessons, plus "predict the output", multiple-choice and spot-the-bug quizzes graded in the browser.
 - [ ] **Stage 4: Code runner.** Write and run Java in the browser. GitHub Pages is static, so this needs an in-browser JVM or an external execution service. Decided at the start of this stage.
 - [ ] **Stage 5: Graded exercises.** Exercises checked against I/O tests and JUnit-style tests.

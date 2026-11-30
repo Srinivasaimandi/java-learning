@@ -35,7 +35,7 @@ export function Layout() {
           <span className="crumb-sep" aria-hidden="true">/</span>
           <Link className="brand" to="/">
             <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="22" height="22"><rect width="32" height="32" rx="8" fill="currentColor" /><path d="M7 16h18" className="m-rust" strokeWidth="3" strokeLinecap="round" /><path d="M16 16h9m-5-5 5 5-5 5" className="m-green" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg viewBox="0 0 32 32" width="22" height="22"><rect width="32" height="32" rx="6" fill="currentColor" /><path d="M7 16h18" className="m-a" strokeWidth="3" strokeLinecap="round" /><path d="M16 16h9m-5-5 5 5-5 5" className="m-b" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
             <span className="brand-a">Java Basics</span>
             <span className="brand-arrow">→</span>

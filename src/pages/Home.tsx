@@ -13,8 +13,8 @@ export function Home() {
   return (
     <div className="page">
       <section className="hero">
-        <span className="pill"><span className="dots"><i className="dot dot-rust" /><i className="dot dot-green" /></span>A 26-week field guide, from <code>main</code> to dynamic programming</span>
-        <h1>Learn <em className="t-rust">Java</em> from the basics all the way to <em className="t-green">DSA</em>.</h1>
+        <span className="pill"><span className="dots"><i className="dot dot-a" /><i className="dot dot-b" /></span>A 26-week roadmap, from <code>main</code> to dynamic programming</span>
+        <h1>Learn <em className="t-a">Java</em> from the basics all the way to <em className="t-b">DSA</em>.</h1>
         <p className="lead">
           Each week pairs chapters of <em>{meta.reference.split(' (')[0]}</em> with short explanations,
           hand-picked articles (<strong>GeeksforGeeks first</strong>), exercises with hints, and practice problems.
