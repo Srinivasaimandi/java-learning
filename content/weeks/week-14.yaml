@@ -15,6 +15,12 @@ concepts:
     summary: "`ArrayList` wins almost always: O(1) random access and cache-friendly memory. `LinkedList` only wins for frequent inserts and removes through an iterator, and in practice `ArrayDeque` beats it as a queue too."
     resources:
       - { title: "ArrayList vs LinkedList in Java", url: "https://www.geeksforgeeks.org/arraylist-vs-linkedlist-java/" }
+  - id: set-implementations
+    title: "`Set`: `HashSet`, `LinkedHashSet` and `TreeSet`"
+    summary: "A `Set` holds no duplicates, judged by `equals`/`hashCode` (or by `compareTo` for `TreeSet`). `HashSet` is backed by a `HashMap`: O(1) `add`/`contains`, no order. `LinkedHashSet` keeps insertion order. `TreeSet` keeps elements sorted in O(log n) and adds `first`, `floor`, `ceiling` and `headSet`/`tailSet` range views. `Set.of(...)` makes an immutable set and rejects duplicates and `null`."
+    resources:
+      - { title: "Set in Java", url: "https://www.geeksforgeeks.org/set-in-java/" }
+      - { title: "HashSet in Java", url: "https://www.geeksforgeeks.org/hashset-in-java/" }
   - id: hashmap-internals
     title: "`HashMap` internals (buckets, load factor, treeification)"
     summary: "Keys are hashed into an array of buckets. When size exceeds capacity × 0.75 the table doubles and rehashes. A bucket with 8+ colliding entries turns into a red-black tree, so the worst case is O(log n), not O(n)."
@@ -90,3 +96,87 @@ problems:
   - { id: longest-consecutive, title: Longest Consecutive Sequence, level: medium, leetcode: "https://leetcode.com/problems/longest-consecutive-sequence/", gfg: "https://www.geeksforgeeks.org/longest-consecutive-subsequence/" }
   - { id: top-k-frequent, title: Top K Frequent Elements, level: medium, leetcode: "https://leetcode.com/problems/top-k-frequent-elements/", gfg: "https://www.geeksforgeeks.org/find-k-numbers-occurrences-given-array/" }
   - { id: isomorphic-strings, title: Isomorphic Strings, level: easy, leetcode: "https://leetcode.com/problems/isomorphic-strings/", gfg: "https://www.geeksforgeeks.org/check-if-two-given-strings-are-isomorphic-to-each-other/" }
+quiz:
+  - id: q14-map-ops
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      Map<String, Integer> m = new HashMap<>();
+      m.put("a", 1);
+      m.put("a", 2);
+      m.merge("b", 5, Integer::sum);
+      m.merge("b", 5, Integer::sum);
+      System.out.println(m.size() + " " + m.get("a") + " " + m.get("b") + " " + m.getOrDefault("c", 0));
+    options:
+      - "2 2 10 0"
+      - "3 2 10 null"
+      - "2 1 5 0"
+      - "2 2 10 null"
+    answer: 0
+    explain: "`put` replaces the value for an existing key. `merge` inserts 5 the first time, then combines 5 + 5. `getOrDefault` returns the default for a missing key instead of `null`."
+  - id: q14-cme
+    kind: bug
+    prompt: "What goes wrong here?"
+    code: |2
+      List<Integer> xs = new ArrayList<>(List.of(1, 2, 3, 4));
+      for (Integer x : xs) {
+          if (x % 2 == 0) xs.remove(x);
+      }
+    options:
+      - "`List.of` lists can't be copied"
+      - "`remove(x)` removes by index"
+      - "Removing from the list inside a for-each loop typically throws `ConcurrentModificationException`; use `xs.removeIf(x -> x % 2 == 0)`"
+      - "Nothing; it removes 2 and 4"
+    answer: 2
+    explain: "The for-each loop uses an iterator, which is fail-fast: it detects that the list changed underneath it. Use `removeIf`, or the iterator's own `remove()`."
+  - id: q14-hashmap-buckets
+    kind: mcq
+    prompt: "What is the average cost of `HashMap.get`, and what has Java done with very crowded buckets since Java 8?"
+    options:
+      - "O(1); crowded buckets throw an exception"
+      - "O(1); a bucket with many entries is turned into a balanced tree, so the worst case is O(log n) rather than O(n)"
+      - "O(n); there's no special handling"
+      - "O(log n); buckets are sorted arrays"
+    answer: 1
+    explain: "Once a bucket holds 8 or more entries (and the table has at least 64 buckets), it's converted into a red-black tree. Good `hashCode` implementations make this rare."
+  - id: q14-treeset-nav
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      TreeSet<Integer> t = new TreeSet<>(List.of(10, 20, 30, 40));
+      System.out.println(t.floor(25) + " " + t.ceiling(25) + " " + t.higher(40) + " " + t.headSet(30));
+    options:
+      - "20 30 40 [10, 20, 30]"
+      - "25 25 null [10, 20]"
+      - "20 30 null [10, 20]"
+      - "20 30 null [10, 20, 30]"
+    answer: 2
+    explain: "`floor` is the greatest value ≤ 25 and `ceiling` is the least value ≥ 25. `higher(40)` needs a value strictly greater than 40, and there isn't one. `headSet(30)` excludes 30."
+  - id: q14-pq-max
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      PriorityQueue<Integer> pq = new PriorityQueue<>(Comparator.reverseOrder());
+      pq.addAll(List.of(3, 1, 4, 1, 5));
+      System.out.println(pq.poll() + " " + pq.poll());
+    options:
+      - "1 1"
+      - "5 3"
+      - "3 1"
+      - "5 4"
+    answer: 3
+    explain: "`PriorityQueue` is a min-heap by default. With `reverseOrder()` it becomes a max-heap, so `poll` returns the largest remaining value each time."
+  - id: q14-remove-index
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      List<Integer> xs = new ArrayList<>(List.of(10, 20, 30));
+      xs.remove(1);
+      System.out.println(xs);
+    options:
+      - "[10, 20, 30]"
+      - "It throws `IndexOutOfBoundsException`"
+      - "[10, 30]"
+      - "[20, 30]"
+    answer: 2
+    explain: "`remove(1)` with an `int` argument calls `remove(int index)` and removes the element at index 1. To remove by value, use `xs.remove(Integer.valueOf(10))`."

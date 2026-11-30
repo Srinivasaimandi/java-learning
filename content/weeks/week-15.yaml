@@ -56,3 +56,112 @@ exercises:
       - "`IntStream.rangeClosed(1, n)` replaces a counting `for` loop."
       - "Top K: `counts.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(k)`"
       - "Not everything should be a stream. If the stream version needs mutable state from outside the lambda, keep the loop."
+  - id: w15-sales-report
+    title: "A sales report with `Collectors`"
+    level: medium
+    prompt: |
+      Make a small `Sale` class with `region`, `product`, `amount` (a `long`, in cents) and a `LocalDate`, plus getters. Records arrive next week. Create about 20 sales by hand, then build each of these with **one stream pipeline**:
+      1. Total amount per region, as a `Map<String, Long>` sorted by region (`TreeMap`).
+      2. The best-selling product in each region (`groupingBy` plus `maxBy` or `collectingAndThen`).
+      3. Sales over $1,000 vs the rest (`partitioningBy`), as counts.
+      4. A comma-separated list of distinct products, sorted (`map`, `distinct`, `sorted`, `joining`).
+      5. Average sale amount per month (`groupingBy` on `date.getMonth()` with `averagingLong`).
+      Then write version 1 again as a plain loop. Which one would you rather read in six months?
+    example: |
+      {East=812500, North=455000, West=1204900}
+      {East=Laptop, North=Phone, West=Laptop}
+      {false=14, true=6}
+      Charger, Laptop, Monitor, Phone
+    hints:
+      - "`groupingBy(Sale::getRegion, TreeMap::new, summingLong(Sale::getAmount))` gives a sorted map."
+      - "For the best seller, group by region, then by product summing amounts, then pick the entry with the largest value."
+      - "Use method references (`Sale::getRegion`) wherever a lambda only calls one method."
+    resources:
+      - { title: "Functional interfaces in Java", url: "https://www.geeksforgeeks.org/functional-interfaces-java/" }
+problems:
+  - { id: count-items-matching-a-rule, title: "Count Items Matching a Rule (filter + count)", level: easy, leetcode: "https://leetcode.com/problems/count-items-matching-a-rule/" }
+  - { id: number-of-good-pairs, title: "Number of Good Pairs (groupingBy + counting)", level: easy, leetcode: "https://leetcode.com/problems/number-of-good-pairs/" }
+  - { id: unique-number-of-occurrences, title: "Unique Number of Occurrences", level: easy, leetcode: "https://leetcode.com/problems/unique-number-of-occurrences/" }
+  - { id: how-many-numbers-are-smaller-than-the-current-number, title: "How Many Numbers Are Smaller Than the Current Number", level: easy, leetcode: "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/" }
+  - { id: sort-characters-by-frequency, title: "Sort Characters By Frequency (streams over a map)", level: medium, leetcode: "https://leetcode.com/problems/sort-characters-by-frequency/" }
+quiz:
+  - id: q15-pipeline
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      List<Integer> r = Stream.of(5, 3, 8, 1, 9, 2)
+              .filter(x -> x > 2)
+              .sorted()
+              .limit(3)
+              .map(x -> x * 10)
+              .toList();
+      System.out.println(r);
+    options:
+      - "[30, 50, 80, 90]"
+      - "[50, 30, 80]"
+      - "[10, 20, 30]"
+      - "[30, 50, 80]"
+    answer: 3
+    explain: "The filter keeps 5, 3, 8 and 9. Sorting gives 3, 5, 8, 9, `limit(3)` keeps 3, 5, 8, and `map` multiplies each by 10."
+  - id: q15-lazy
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      Stream.of("a", "b", "c")
+              .peek(s -> System.out.print(s))
+              .map(String::toUpperCase);
+      System.out.println("done");
+    options:
+      - "abcdone"
+      - "abc"
+      - "ABCdone"
+      - "done"
+    answer: 3
+    explain: "Intermediate operations are lazy. With no terminal operation (`toList`, `forEach`, `count` and so on), nothing flows through the pipeline, so `peek` never runs."
+  - id: q15-effectively-final
+    kind: bug
+    prompt: "Why doesn't this compile?"
+    code: |2
+      int count = 0;
+      list.forEach(x -> count++);
+    options:
+      - "`forEach` doesn't accept lambdas"
+      - "A lambda can only use local variables that are effectively final, and `count++` changes one"
+      - "Lambdas can't have side effects"
+      - "`count` must be a `long`"
+    answer: 1
+    explain: "Use `list.size()` or `stream().count()` here. If you really need a counter, an `AtomicInteger` or a plain loop works, but usually there's a stream operation that does the job."
+  - id: q15-grouping
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      Map<Integer, List<String>> m = Stream.of("hi", "yo", "hey", "a")
+              .collect(Collectors.groupingBy(String::length));
+      System.out.println(m);
+    options:
+      - "{1=[a], 2=[hi, yo], 3=[hey]}"
+      - "{2=[hi, yo], 3=[hey], 1=[a]}"
+      - "{a=1, hi=2, yo=2, hey=3}"
+      - "{1=a, 2=hiyo, 3=hey}"
+    answer: 0
+    explain: "`groupingBy` puts each element into a list under its key. The result is a `HashMap`; small `Integer` keys happen to print in order, but don't rely on that. Pass `TreeMap::new` if you need sorted keys."
+  - id: q15-optional
+    kind: mcq
+    prompt: "What's the best way to get the value of an `Optional<String> o`, or `\"none\"` if it's empty?"
+    options:
+      - "`o.isPresent() ? o.get() : null`"
+      - "`o.get()`"
+      - "`(String) o`"
+      - "`o.orElse(\"none\")`"
+    answer: 3
+    explain: "`get()` throws on an empty `Optional`. Use `orElseGet(() -> ...)` when the default is expensive to compute, and `orElseThrow()` when emptiness is a bug."
+  - id: q15-parallel
+    kind: mcq
+    prompt: "When is `.parallel()` most likely to make a stream **slower**?"
+    options:
+      - "Whenever the stream is sorted"
+      - "With small inputs or cheap per-element work, where splitting and merging cost more than they save"
+      - "With millions of elements and heavy work per element"
+      - "Never; parallel is always at least as fast"
+    answer: 1
+    explain: "Parallel streams also share the common fork-join pool, and they're a poor fit for blocking I/O or source types that split badly, such as `LinkedList`. Measure before you switch."

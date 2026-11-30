@@ -46,6 +46,30 @@ exercises:
       - "Recursive insert and delete are easiest when they *return* the new subtree root: `node.left = insert(node.left, value)`."
       - "Two-child delete: copy the successor's value (the min of the right subtree) into the node, then delete that successor from the right subtree."
       - "Iterative post-order is the hardest; two stacks make it simple."
+  - id: w17-tree-utilities
+    title: "Tree utilities: rebuild, check and print"
+    level: medium
+    prompt: |
+      Add these to your binary tree code:
+      - `buildTree(int[] preorder, int[] inorder)`: rebuild the unique tree from the two traversals (all values distinct)
+      - `isBalanced()`: every node's left and right heights differ by at most 1, in **O(n)** (not O(n²))
+      - `printLevels()`: print each level on its own line, using a queue
+      - `printSideways()`: print the tree rotated 90°, right subtree on top, indented by depth
+      Test with a balanced tree and with a degenerate one (insert 1..7 in order into your BST).
+    example: |
+      preorder [3, 9, 20, 15, 7], inorder [9, 3, 15, 20, 7]
+      printLevels():         printSideways():
+      3                              7
+      9 20                       20
+      15 7                           15
+                             3
+                                 9
+    hints:
+      - "The first preorder value is the root; its position in the inorder array splits the left and right subtrees. A `HashMap` from value to inorder index makes this O(n)."
+      - "For O(n) balance: return the height from the recursion, or -1 as soon as any subtree is unbalanced."
+      - "For `printLevels`, read `queue.size()` at the start of each level, then process exactly that many nodes."
+    resources:
+      - { title: "Level order tree traversal", url: "https://www.geeksforgeeks.org/level-order-tree-traversal/" }
 problems:
   - { id: max-depth, title: Max Depth, level: easy, leetcode: "https://leetcode.com/problems/maximum-depth-of-binary-tree/", gfg: "https://www.geeksforgeeks.org/find-the-maximum-depth-or-height-of-a-tree/" }
   - { id: same-tree, title: Same Tree, level: easy, leetcode: "https://leetcode.com/problems/same-tree/", gfg: "https://www.geeksforgeeks.org/write-c-code-to-determine-if-two-trees-are-identical/" }
@@ -56,3 +80,67 @@ problems:
   - { id: serialize-tree, title: Serialize/Deserialize Tree, level: hard, leetcode: "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/", gfg: "https://www.geeksforgeeks.org/serialize-deserialize-binary-tree/" }
   - { id: kth-smallest-bst, title: Kth Smallest in BST, level: medium, leetcode: "https://leetcode.com/problems/kth-smallest-element-in-a-bst/", gfg: "https://www.geeksforgeeks.org/find-k-th-smallest-element-in-bst-order-statistics-in-bst/" }
   - { id: tree-diameter, title: Diameter of a Tree, level: easy, leetcode: "https://leetcode.com/problems/diameter-of-binary-tree/", gfg: "https://www.geeksforgeeks.org/diameter-of-a-binary-tree/" }
+quiz:
+  - id: q17-postorder
+    kind: output
+    prompt: "What is the **postorder** traversal of this tree?"
+    code: |2
+              4
+             / \
+            2   6
+           / \   \
+          1   3   7
+    options:
+      - "1 3 2 6 7 4"
+      - "1 3 2 7 6 4"
+      - "1 2 3 4 6 7"
+      - "4 2 1 3 6 7"
+    answer: 1
+    explain: "Postorder visits left, then right, then the node: 1, 3, then 2; then 7, then 6; and the root 4 last. Preorder would be 4 2 1 3 6 7, and inorder 1 2 3 4 6 7."
+  - id: q17-sorted-order
+    kind: mcq
+    prompt: "Which traversal of a binary search tree visits the keys in sorted order?"
+    options:
+      - "Postorder"
+      - "Level order"
+      - "Inorder"
+      - "Preorder"
+    answer: 2
+    explain: "Inorder visits the left subtree (smaller keys), then the node, then the right subtree (larger keys)."
+  - id: q17-delete-two
+    kind: mcq
+    prompt: "When you delete a BST node that has two children, what usually replaces it?"
+    options:
+      - "Its left child"
+      - "Its inorder successor (the smallest key in its right subtree), which is then deleted from where it was"
+      - "Any leaf"
+      - "The root"
+    answer: 1
+    explain: "The successor is larger than everything on the left and smaller than everything else on the right, so the BST order still holds. The inorder predecessor works too."
+  - id: q17-degenerate
+    kind: mcq
+    prompt: "You insert 1, 2, 3, …, n in that order into an empty (unbalanced) BST. What is its height?"
+    options:
+      - "About log₂ n"
+      - "n"
+      - "About √n"
+      - "n / 2"
+    answer: 1
+    explain: "Every key goes to the right of the previous one, so the tree is really a linked list and every operation becomes O(n). That's why balanced trees exist (Week 18)."
+  - id: q17-validate-bug
+    kind: bug
+    prompt: "This check for a valid BST returns `true` for some invalid trees. Why?"
+    code: |2
+      boolean valid(Node n) {
+          if (n == null) return true;
+          if (n.left != null && n.left.val >= n.val) return false;
+          if (n.right != null && n.right.val <= n.val) return false;
+          return valid(n.left) && valid(n.right);
+      }
+    options:
+      - "It should use `>` instead of `>=`"
+      - "Recursion can't be used on trees"
+      - "It doesn't handle `null`"
+      - "It only compares each node with its direct children, so a deeper node can still break the order (for example, 7 inside the left subtree of 5)"
+    answer: 3
+    explain: "Every node in the left subtree must be smaller than the root, not just the left child. Pass down an allowed `(min, max)` range, or check that an inorder walk is strictly increasing."

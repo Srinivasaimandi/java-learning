@@ -3,6 +3,7 @@ phase: 1
 title: Generics
 summary: Type-safe reusable code with generic classes and methods, bounded types, wildcards (PECS), and what type erasure means at run time.
 chapters: ["Ch 14 Generics"]
+noProblems: "Judge problems don't exercise generics, since you fill in a fixed method signature. The generic-class exercises are this week's practice."
 concepts:
   - id: generic-classes-methods
     title: Generic classes and methods
@@ -69,3 +70,60 @@ exercises:
       - "PECS: `max` only reads from the list (producer → `extends`), `addNumbers` only writes (consumer → `super`)."
     resources:
       - { title: "Wildcards in Java", url: "https://www.geeksforgeeks.org/wildcards-in-java/" }
+quiz:
+  - id: q08-invariance
+    kind: bug
+    prompt: "Why doesn't this compile?"
+    code: |2
+      List<Object> objs = new ArrayList<String>();
+    options:
+      - "`ArrayList` can't hold `String`s"
+      - "Generics are invariant: a `List<String>` isn't a `List<Object>`, even though a `String` is an `Object`"
+      - "You need `new ArrayList<Object>()` on both sides"
+      - "Raw types are required here"
+    answer: 1
+    explain: "If it were allowed, you could add an `Integer` through `objs` into a list of strings. Use `List<? extends Object>` if you only need to read."
+  - id: q08-pecs
+    kind: mcq
+    prompt: "A method only **reads** numbers from a list and adds them up. Which parameter type accepts `List<Integer>` and `List<Double>`?"
+    options:
+      - "`List<? super Number>`"
+      - "`List<Number>`"
+      - "`List<? extends Number>`"
+      - "`List<Object>`"
+    answer: 2
+    explain: "PECS: Producer Extends, Consumer Super. The list produces values for you to read, so use `? extends Number`."
+  - id: q08-erasure-class
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      List<String> a = new ArrayList<>();
+      List<Integer> b = new ArrayList<>();
+      System.out.println(a.getClass() == b.getClass());
+    options:
+      - "true"
+      - "It doesn't compile"
+      - "false"
+      - "It throws `ClassCastException`"
+    answer: 0
+    explain: "Type arguments are erased at compile time. At run time both objects are plain `ArrayList`s."
+  - id: q08-new-t
+    kind: mcq
+    prompt: "Why can't a generic class write `new T()` or `new T[10]`?"
+    options:
+      - "Because of type erasure: at run time `T` is gone, so the JVM doesn't know which class to create"
+      - "`T` might be an interface"
+      - "Generic classes can't have constructors"
+      - "It's allowed if `T extends Object`"
+    answer: 0
+    explain: "The usual workarounds are passing a `Supplier<T>` or `Class<T>`, or creating an `Object[]` and casting it, as `ArrayList` does internally."
+  - id: q08-bound
+    kind: mcq
+    prompt: "In `<T extends Comparable<T>> T max(List<T> xs)`, what does the bound let you do?"
+    options:
+      - "Compare elements with `<` and `>`"
+      - "Use primitive types for `T`"
+      - "Call `compareTo` on elements of type `T`"
+      - "Store `null` in the list"
+    answer: 2
+    explain: "Without the bound, `T` is only known to be an `Object`. The bound promises the compiler that every `T` has a `compareTo(T)` method."

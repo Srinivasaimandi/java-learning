@@ -102,3 +102,75 @@ exercises:
       - "Reversing a large `int` can overflow. Use a `long` for `rev`, or reverse only half the digits and compare."
     resources:
       - { title: "Check if a number is a palindrome", url: "https://www.geeksforgeeks.org/check-if-a-number-is-palindrome/" }
+problems:
+  - { id: fizz-buzz, title: "Fizz Buzz", level: easy, leetcode: "https://leetcode.com/problems/fizz-buzz/" }
+  - { id: palindrome-number, title: "Palindrome Number", level: easy, leetcode: "https://leetcode.com/problems/palindrome-number/" }
+  - { id: number-of-steps-to-reduce-a-number-to-zero, title: "Number of Steps to Reduce a Number to Zero", level: easy, leetcode: "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/" }
+  - { id: add-digits, title: "Add Digits", level: easy, leetcode: "https://leetcode.com/problems/add-digits/" }
+  - { id: find-numbers-with-even-number-of-digits, title: "Find Numbers with Even Number of Digits", level: easy, leetcode: "https://leetcode.com/problems/find-numbers-with-even-number-of-digits/" }
+  - { id: richest-customer-wealth, title: "Richest Customer Wealth (nested loops)", level: easy, leetcode: "https://leetcode.com/problems/richest-customer-wealth/" }
+  - { id: happy-number, title: "Happy Number", level: easy, leetcode: "https://leetcode.com/problems/happy-number/" }
+quiz:
+  - id: q03-fallthrough
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      int day = 2;
+      switch (day) {
+          case 1: System.out.print("A");
+          case 2: System.out.print("B");
+          case 3: System.out.print("C");
+          default: System.out.print("D");
+      }
+    options:
+      - "BCD"
+      - "B"
+      - "BD"
+      - "BC"
+    answer: 0
+    explain: "Without `break`, a classic `switch` falls through into the next cases, including `default`. The arrow form (`case 2 ->`) never falls through."
+  - id: q03-break-continue
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      for (int i = 0; i < 3; i++) {
+          for (int j = 0; j < 3; j++) {
+              if (j == 1) continue;
+              if (i == 1) break;
+              System.out.print(i + "" + j + " ");
+          }
+      }
+    options:
+      - "00 01 02 20 21 22"
+      - "00 02"
+      - "00 02 10 12 20 22"
+      - "00 02 20 22"
+    answer: 3
+    explain: "`continue` skips `j == 1` in every row. When `i == 1`, `break` leaves only the inner loop on its first pass, so row 1 prints nothing and the outer loop carries on."
+  - id: q03-labeled
+    kind: mcq
+    prompt: "Inside two nested loops, where the outer loop is labeled `outer:`, what does `break outer;` do?"
+    options:
+      - "Jumps back to the start of the outer loop"
+      - "It's a compile error; Java has no `goto`"
+      - "Exits only the inner loop"
+      - "Exits both loops and continues after the outer loop"
+    answer: 3
+    explain: "A labeled `break` ends the labeled statement. `continue outer;` would skip to the outer loop's next iteration instead."
+  - id: q03-stray-semicolon
+    kind: bug
+    prompt: "What goes wrong here?"
+    code: |2
+      int i = 0;
+      while (i < 10);
+      {
+          System.out.println(i);
+          i++;
+      }
+    options:
+      - "It prints 0 once"
+      - "It prints 0 to 9"
+      - "It doesn't compile: a block can't stand on its own"
+      - "The `;` after `while (...)` is an empty loop body, so it spins forever"
+    answer: 3
+    explain: "`while (i < 10);` loops over an empty statement and never changes `i`. The block underneath is a separate statement that's never reached."

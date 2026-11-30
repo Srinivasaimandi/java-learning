@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { phases, weeks, weeksOf } from '../lib/content';
 import { useStats, weekKey } from '../lib/useStats';
 import type { Week } from '../lib/types';
+import { search } from '../lib/search';
 
 const haystack = (w: Week) =>
   [w.title, w.summary, ...w.chapters, ...w.concepts.map((c) => c.title),
@@ -16,7 +17,9 @@ export function Sidebar() {
   const input = useRef<HTMLInputElement>(null);
   const index = useMemo(() => new Map(weeks.map((w) => [w.week, haystack(w)])), []);
   const q = query.trim().toLowerCase();
-  const matches = (w: Week) => !q || q.split(/\s+/).every((t) => index.get(w.week)!.includes(t));
+  const terms = q ? q.split(/\s+/) : [];
+  const matches = (w: Week) => terms.every((t) => index.get(w.week)!.includes(t));
+  const hits = search(terms);
 
   // "/" focuses the search, like most docs sites.
   useEffect(() => {
@@ -76,7 +79,18 @@ export function Sidebar() {
             ))}
           </div>
         ))}
-        {groups.length === 0 && <p className="nav-empty">Nothing matches “{query}”.</p>}
+        {hits.length > 0 && (
+          <div className="nav-group">
+            <div className="nav-title">Lessons, exercises &amp; problems</div>
+            {hits.map((h) => (
+              <Link key={h.id} to={`/week/${h.week}?focus=${h.id}`} className="nav-item nav-hit">
+                <span className="nav-num">{String(h.week).padStart(2, '0')}</span>
+                <span className="nav-label">{h.title}<small>{h.kind}</small></span>
+              </Link>
+            ))}
+          </div>
+        )}
+        {groups.length === 0 && hits.length === 0 && <p className="nav-empty">Nothing matches “{query}”.</p>}
       </nav>
     </aside>
   );

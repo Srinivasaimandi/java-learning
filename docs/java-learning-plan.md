@@ -40,7 +40,7 @@
 | Week | Schildt chapters | Concepts | Exercises |
 |---|---|---|---|
 | 1 | Ch 1 History & Evolution, Ch 2 Overview, App. B JShell, App. C single-file launch | JVM/JRE/JDK, bytecode, `main`, `javac`/`java` | Hello World three ways (javac, single-file `java X.java`, jshell) |
-| 2 | Ch 3 Data Types, Variables, Arrays; Ch 4 Operators | Primitives, type promotion, casting, `var`, 1D/2D arrays, bitwise operators | Swap two numbers without a temp variable (XOR), reverse an array, matrix transpose, count set bits |
+| 2 | Ch 3 Data Types, Variables, Arrays; Ch 4 Operators | Primitives, type promotion, casting, `var`, 1D/2D arrays, arithmetic/relational/logical/ternary operators and precedence, bitwise operators | Swap two numbers without a temp variable (XOR), reverse an array, matrix transpose, count set bits |
 | 3 | Ch 5 Control Statements | if/switch, loops, labeled break/continue | FizzBuzz, prime sieve, print patterns (pyramid, Pascal's triangle), digit sum, palindrome number |
 
 **Checkpoint:** A CLI calculator and number-guessing game using only static methods and arrays.
@@ -53,10 +53,10 @@
 
 | Week | Chapters | Concepts | Exercises |
 |---|---|---|---|
-| 4 | Ch 6 Introducing Classes, Ch 7 A Closer Look at Methods & Classes | Constructors, `this`, overloading, `static`, access control, nested/inner classes, varargs, recursion | `BankAccount`, `Stack` backed by an array, recursive factorial/fib/power |
-| 5 | Ch 8 Inheritance | `super`, overriding, dynamic dispatch, abstract classes, `final`, `Object` methods | Shape hierarchy with `area()`; override `equals`/`hashCode`/`toString` correctly |
+| 4 | Ch 6 Introducing Classes, Ch 7 A Closer Look at Methods & Classes | Classes, objects and the four pillars of OOP, encapsulation, constructors, `this`, overloading, `static`, access control, nested/inner classes, varargs, recursion | `BankAccount`, `Stack` backed by an array, recursive factorial/fib/power |
+| 5 | Ch 8 Inheritance | `super`, overriding, dynamic dispatch, abstract classes, `final`, `Object` methods, stack vs heap memory, garbage collection | Shape hierarchy with `area()`; override `equals`/`hashCode`/`toString` correctly |
 | 6 | Ch 9 Packages & Interfaces | Default, static and private interface methods; packages | `Comparable` and `Comparator` on a `Student` class; a plugin-style `PaymentMethod` interface |
-| 7 | Ch 10 Exception Handling; Ch 12 Enumerations, Autoboxing, Annotations | Checked vs unchecked exceptions, custom exceptions, try/catch/finally, multi-catch, enums with fields/methods, wrapper caching pitfalls | Custom `InsufficientFundsException`; a `TrafficLight` enum state machine; explain why `Integer a=1000,b=1000; a==b` is false |
+| 7 | Ch 10 Exception Handling; Ch 12 Enumerations, Autoboxing, Annotations | Checked vs unchecked exceptions, custom exceptions, try/catch/finally, multi-catch, enums with fields/methods, wrapper caching pitfalls, annotations (`@Override`, `@FunctionalInterface`, custom annotations) | Custom `InsufficientFundsException`; a `TrafficLight` enum state machine; explain why `Integer a=1000,b=1000; a==b` is false |
 | 8 | Ch 14 Generics | Generic classes and methods, bounded types, wildcards (`? extends` / `? super`), erasure | Generic `Pair<K,V>`, generic `Box<T extends Comparable<T>>`, a `max(List<? extends T>)` method |
 
 **Checkpoint project:** A **Library Management System** (books, members, loans) with an interface-driven design, custom exceptions and enums. No collections yet: use your own generic `DynamicArray<T>`.
@@ -98,9 +98,9 @@ From here, each week pairs a Java topic with a DSA topic.
 
 | Week | Chapters | Focus |
 |---|---|---|
-| 14 | Ch 20 java.util Part 1: The Collections Framework | `List`/`Set`/`Map`/`Queue`/`Deque` hierarchy; `ArrayList` vs `LinkedList`; `HashMap` internals (buckets, load factor, treeification); `TreeMap`; `PriorityQueue`; `Collections` and `Arrays` utilities; fail-fast iterators. Rebuild the LRU cache using `LinkedHashMap` (`removeEldestEntry`). |
+| 14 | Ch 20 java.util Part 1: The Collections Framework | `List`/`Set`/`Map`/`Queue`/`Deque` hierarchy; `ArrayList` vs `LinkedList`; `HashMap` internals (buckets, load factor, treeification); `HashSet`/`LinkedHashSet`/`TreeSet`; `TreeMap`; `PriorityQueue`; `Collections` and `Arrays` utilities; fail-fast iterators. Rebuild the LRU cache using `LinkedHashMap` (`removeEldestEntry`). |
 | 15 | Ch 15 Lambda Expressions, Ch 30 The Stream API | Functional interfaces, method references, `Optional`, `map`/`filter`/`reduce`, `Collectors.groupingBy`, parallel streams and their pitfalls. Rewrite five earlier loop-based solutions as streams, and compare readability and speed. |
-| 16 | Ch 17 Switch Expressions, Records & Recent Features; Ch 13 I/O & try-with-resources; Ch 21 java.util Part 2 | Records, sealed classes, pattern matching for `instanceof` and `switch`, record patterns, text blocks. Model an expression tree with `sealed interface Expr permits Num, Add, Mul` and evaluate it with a pattern-matching switch. |
+| 16 | Ch 17 Switch Expressions, Records & Recent Features; Ch 13 I/O & try-with-resources; Ch 21 java.util Part 2 | Records, sealed classes, pattern matching for `instanceof` and `switch`, record patterns, text blocks, file handling with `java.io` and `Path`/`Files`, `Scanner`/`Random`/`BitSet`/`java.time`. Model an expression tree with `sealed interface Expr permits Num, Add, Mul` and evaluate it with a pattern-matching switch. |
 
 **Hashing for DSA, done in Week 14:** Implement your own `HashMap<K,V>` (separate chaining, then open addressing). Then solve Two Sum, Subarray Sum Equals K, Longest Consecutive Sequence, Top K Frequent Elements, and Isomorphic Strings.
 
@@ -122,7 +122,7 @@ From here, each week pairs a Java topic with a DSA topic.
 
 ### Weeks 20–21: Graphs
 - **Representations:** Adjacency matrix vs adjacency list (`List<List<Integer>>`, `Map<Integer, List<Edge>>`).
-- **Algorithms:** BFS, DFS, topological sort (Kahn's algorithm and DFS), cycle detection (directed and undirected), Dijkstra (with a `PriorityQueue`), Bellman-Ford, Floyd-Warshall, MST with Prim's and Kruskal's (reusing your DSU), bipartite check.
+- **Algorithms:** BFS, DFS, topological sort (Kahn's algorithm and DFS), cycle detection (directed and undirected), Dijkstra (with a `PriorityQueue`), Bellman-Ford, Floyd-Warshall, MST with Prim's and Kruskal's (reusing your DSU), bipartite check. Reading a graph from a file for the checkpoint.
 - **Problems:** Number of Islands, Clone Graph, Course Schedule I & II, Rotting Oranges, Network Delay Time, Cheapest Flights Within K Stops, Word Ladder, Pacific Atlantic Water Flow.
 
 **Checkpoint project:** A **Metro route planner** that reads stations and edges from a file (Ch 22 java.io / Ch 23 NIO `Files.readAllLines`) and finds the shortest path (Dijkstra), the fewest transfers (BFS), and autocomplete for station names (trie).
@@ -153,7 +153,7 @@ From here, each week pairs a Java topic with a DSA topic.
 | Week | Chapters | Focus |
 |---|---|---|
 | 25 | Ch 11 Multithreaded Programming, Ch 29 The Concurrency Utilities | `Thread`/`Runnable`, `synchronized`, `wait`/`notify`, `ExecutorService`, `Future`/`CompletableFuture`, `ConcurrentHashMap`, `CountDownLatch`, `ReentrantLock`, **virtual threads (Java 21)**. Build a producer-consumer with a `BlockingQueue`, a thread-safe bounded buffer, and a parallel merge sort with `ForkJoinPool`. |
-| 26 | Ch 16 Modules, Ch 24 Networking, Ch 31 Regular Expressions | Capstone (below), plus a review of weak spots. |
+| 26 | Ch 16 Modules, Ch 24 Networking, Ch 31 Regular Expressions; JDBC (Oracle tutorial) | JDBC (`PreparedStatement`, transactions, SQL injection), then the capstone (below), plus a review of weak spots. |
 
 **Capstone (pick one):**
 1. **In-memory key-value store** with TTL expiry, a custom hash map, LRU eviction, a TCP server (Ch 24) and a thread pool. This covers hashing, linked lists, heaps and concurrency.

@@ -53,3 +53,54 @@ problems:
   - { id: median-data-stream, title: Find Median from Data Stream (two heaps), level: hard, leetcode: "https://leetcode.com/problems/find-median-from-data-stream/", gfg: "https://www.geeksforgeeks.org/median-of-stream-of-integers-running-integers/" }
   - { id: task-scheduler, title: Task Scheduler, level: medium, leetcode: "https://leetcode.com/problems/task-scheduler/" }
   - { id: k-closest-points, title: K Closest Points, level: medium, leetcode: "https://leetcode.com/problems/k-closest-points-to-origin/", gfg: "https://www.geeksforgeeks.org/find-k-closest-points-to-the-origin/" }
+quiz:
+  - id: q18-heap-index
+    kind: mcq
+    prompt: "In a 0-indexed array-based binary heap, where are the children of index `i`?"
+    options:
+      - "`2i + 1` and `2i + 2`"
+      - "`2i` and `2i + 1`"
+      - "`i / 2` and `i / 2 + 1`"
+      - "`i + 1` and `i + 2`"
+    answer: 0
+    explain: "The parent of index `i` is `(i - 1) / 2`. With 1-indexed heaps, the children are `2i` and `2i + 1`."
+  - id: q18-heapify
+    kind: mcq
+    prompt: "What does building a heap from n unsorted elements cost with bottom-up heapify?"
+    options:
+      - "O(n log n)"
+      - "O(n)"
+      - "O(log n)"
+      - "O(n²)"
+    answer: 1
+    explain: "Most nodes are near the bottom and sift down only a short way. Adding up those distances gives O(n), which is cheaper than inserting the elements one by one (O(n log n))."
+  - id: q18-insert-trace
+    kind: output
+    prompt: "You insert 5, 3, 8 and 1, in that order, into an empty array-based **min**-heap. What does the array look like afterwards?"
+    options:
+      - "[1, 5, 8, 3]"
+      - "[1, 3, 8, 5]"
+      - "[1, 3, 5, 8]"
+      - "[3, 1, 8, 5]"
+    answer: 1
+    explain: "3 sifts up past 5, giving [3, 5]. 8 stays put: [3, 5, 8]. 1 is added at index 3, swaps with its parent 5 at index 1, then with 3 at index 0, giving [1, 3, 8, 5]. A heap isn't a sorted array."
+  - id: q18-avl
+    kind: mcq
+    prompt: "You insert 1, 2 and 3 into an empty AVL tree. What happens?"
+    options:
+      - "Nothing; it stays a chain"
+      - "A double rotation makes 3 the root"
+      - "Node 1 becomes unbalanced (right-right), so a single left rotation makes 2 the root"
+      - "The tree is rebuilt from scratch"
+    answer: 2
+    explain: "After inserting 3, node 1 has a balance factor of -2 with its heavy side on the right of the right child. One left rotation fixes it: 2 at the root, with 1 and 3 as children."
+  - id: q18-treemap
+    kind: mcq
+    prompt: "Why is `TreeMap.get` guaranteed O(log n), unlike a plain BST?"
+    options:
+      - "It uses hashing internally"
+      - "It only allows `Integer` keys"
+      - "It's a red-black tree, which rebalances on every insert and delete to keep its height O(log n)"
+      - "It caches recent lookups"
+    answer: 2
+    explain: "Red-black trees allow a little more imbalance than AVL trees (so insertions need fewer rotations), but their height is still at most about 2·log₂ n."

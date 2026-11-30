@@ -1,8 +1,9 @@
 week: 5
 phase: 1
-title: Inheritance
-summary: Subclasses, overriding and dynamic dispatch, abstract classes, `final`, and the `Object` methods every class inherits.
+title: Inheritance, Objects and Memory
+summary: Subclasses, overriding and dynamic dispatch, abstract classes, `final`, the `Object` methods every class inherits, and how objects live on the stack and heap until the garbage collector reclaims them.
 chapters: ["Ch 8 Inheritance"]
+noProblems: "Online judges test algorithms, not class design, so there are no good problems for inheritance. The Shape hierarchy and equals/hashCode exercises are this week's practice."
 concepts:
   - id: super
     title: "`super`"
@@ -39,6 +40,18 @@ concepts:
       - { title: "Object class in Java", url: "https://www.geeksforgeeks.org/object-class-in-java/" }
       - { title: "equals() and hashCode() methods in Java", url: "https://www.geeksforgeeks.org/equals-hashcode-methods-java/" }
       - { title: "Object as a superclass (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/java/IandI/objectclass.html" }
+  - id: stack-heap-memory
+    title: Stack and heap memory
+    summary: "Each method call gets a **stack** frame holding its local variables and parameters, freed when the method returns. Objects created with `new` live on the **heap**, shared by all threads; a variable of a class type holds only a *reference* to one. That is why Java is always pass-by-value, but passing an object passes a copy of the reference. Running out of stack throws `StackOverflowError`; running out of heap throws `OutOfMemoryError`. Class metadata lives in a separate area called **Metaspace**."
+    resources:
+      - { title: "Stack vs heap memory allocation in Java", url: "https://www.geeksforgeeks.org/java-stack-vs-heap-memory-allocation/" }
+      - { title: "Java memory management", url: "https://www.geeksforgeeks.org/java-memory-management/" }
+  - id: garbage-collection
+    title: Garbage collection
+    summary: "You never free memory yourself. When no live reference (from a stack frame, a static field, a running thread) can reach an object, the garbage collector can reclaim it. Most objects die young, so the heap is split into a young and an old generation. The JDK 21 default collector is G1. `System.gc()` is only a hint and `finalize()` is deprecated; use try-with-resources to release files and connections. Memory leaks still happen when you keep references you no longer need, for example in a static list or cache."
+    resources:
+      - { title: "Garbage collection in Java", url: "https://www.geeksforgeeks.org/garbage-collection-java/" }
+      - { title: "Introduction to garbage collection tuning (Oracle, JDK 21)", url: "https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html" }
 exercises:
   - id: w05-shape-hierarchy
     title: "Shape hierarchy with `area()`"
@@ -75,3 +88,148 @@ exercises:
       - "Part 3 is why map keys should be immutable. A `record Point(int x, int y)` gives you all three methods for free."
     resources:
       - { title: "equals() and hashCode() methods in Java", url: "https://www.geeksforgeeks.org/equals-hashcode-methods-java/" }
+
+  - id: w05-memory-trace
+    title: Trace the stack and heap
+    level: easy
+    prompt: |
+      For the program below, draw the stack frames and heap objects **at the moment marked `// HERE`**, with an arrow for every reference. Then answer:
+      1. What does it print, and why did `rename` change the name while `replace` didn't?
+      2. After `main` reaches `// HERE`, which objects are eligible for garbage collection?
+      3. Run it with `java -Xss256k` and a recursive method that never stops. Which error do you get? Then fill an `ArrayList<byte[]>` with 1 MB arrays under `java -Xmx64m`. Which error do you get now?
+      ```java
+      class Box { String name; Box(String n) { name = n; } }
+
+      public class Trace {
+          static void rename(Box b)  { b.name = "renamed"; }
+          static void replace(Box b) { b = new Box("replaced"); }
+
+          public static void main(String[] args) {
+              Box a = new Box("first");
+              Box c = new Box("second");
+              rename(a);
+              replace(a);
+              c = a;
+              new Box("temp");
+              // HERE
+              System.out.println(a.name + " " + c.name);
+          }
+      }
+      ```
+    hints:
+      - "Each call to `rename` or `replace` gets a fresh copy of the reference in parameter `b`. Reassigning `b` only changes that copy."
+      - "An object is eligible once nothing reachable points to it. After `c = a`, what still points to `\"second\"`?"
+      - "Deep recursion overflows the stack; too many live objects exhaust the heap."
+    resources:
+      - { title: "Stack vs heap memory allocation in Java", url: "https://www.geeksforgeeks.org/java-stack-vs-heap-memory-allocation/" }
+      - { title: "Garbage collection in Java", url: "https://www.geeksforgeeks.org/garbage-collection-java/" }
+quiz:
+  - id: q05-dispatch
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      class Animal { String sound() { return "..."; } }
+      class Dog extends Animal { String sound() { return "Woof"; } }
+
+      Animal a = new Dog();
+      System.out.println(a.sound());
+    options:
+      - "..."
+      - "Woof"
+      - "It throws `ClassCastException`"
+      - "It doesn't compile"
+    answer: 1
+    explain: "The method that runs depends on the object's actual class (`Dog`), not on the variable's type (`Animal`). That's dynamic dispatch."
+  - id: q05-field-hiding
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      class A { String name = "A"; String who() { return "A"; } }
+      class B extends A { String name = "B"; String who() { return "B"; } }
+
+      A x = new B();
+      System.out.println(x.name + x.who());
+    options:
+      - "AA"
+      - "BA"
+      - "AB"
+      - "BB"
+    answer: 2
+    explain: "Methods are dispatched dynamically, but fields aren't. `x.name` is resolved from the variable's type `A`, so it reads `A`'s field. This is one reason to keep fields private."
+  - id: q05-equals-no-hashcode
+    kind: bug
+    prompt: "Why does this usually print `false`?"
+    code: |2
+      class P {
+          int x;
+          P(int x) { this.x = x; }
+          @Override public boolean equals(Object o) {
+              if (!(o instanceof P)) return false;
+              return ((P) o).x == x;
+          }
+      }
+
+      Set<P> s = new HashSet<>();
+      s.add(new P(1));
+      System.out.println(s.contains(new P(1)));
+    options:
+      - "`hashCode` isn't overridden, so two equal points usually land in different hash buckets"
+      - "`add` and `contains` need the same object"
+      - "`HashSet` compares with `==`"
+      - "`equals` must take a `P`, not an `Object`"
+    answer: 0
+    explain: "Hash-based collections look in the bucket for `hashCode()` first, and only then call `equals`. Equal objects must have equal hash codes, so override both."
+  - id: q05-references
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      int[] a = {1, 2, 3};
+      int[] b = a;
+      b[0] = 99;
+
+      String s = "hi";
+      String t = s;
+      t = t + "!";
+
+      System.out.println(a[0] + " " + s);
+    options:
+      - "99 hi!"
+      - "1 hi"
+      - "99 hi"
+      - "1 hi!"
+    answer: 2
+    explain: "`b = a` copies a reference, so both names point to the same array on the heap. `t = t + \"!\"` creates a new `String` and points `t` at it; `s` still refers to the original `\"hi\"`."
+  - id: q05-gc-eligible
+    kind: mcq
+    prompt: "After these three lines run, how many `Box` objects can the garbage collector reclaim?"
+    code: |2
+      Box a = new Box();
+      Box b = new Box();
+      a = b;
+    options:
+      - "One: the first `Box`, since nothing refers to it any more"
+      - "None"
+      - "Two"
+      - "None until you call `System.gc()`"
+    answer: 0
+    explain: "After `a = b`, both variables point to the second `Box`. The first one is unreachable, so it's eligible for collection whenever the GC runs. `System.gc()` is only a hint."
+  - id: q05-stack-overflow
+    kind: mcq
+    prompt: "Which error do you get from recursion that never reaches a base case?"
+    options:
+      - "`IllegalStateException`"
+      - "`StackOverflowError`, because each call adds a stack frame"
+      - "None; the JVM optimizes the recursion away"
+      - "`OutOfMemoryError`, because the heap fills up"
+    answer: 1
+    explain: "Every call pushes a frame on the thread's stack, which has a fixed size. The JVM doesn't do tail-call elimination, so deep recursion overflows it."
+  - id: q05-abstract
+    kind: mcq
+    prompt: "Which statement about an abstract class is true?"
+    options:
+      - "It must declare at least one abstract method"
+      - "It can't contain any concrete methods"
+      - "You can't instantiate it directly, but it can have constructors, fields and concrete methods"
+      - "A class can extend two abstract classes"
+    answer: 2
+    explain: "An abstract class is a partial implementation. Subclasses call its constructor through `super(...)`. It doesn't need any abstract methods, and Java allows only one superclass."

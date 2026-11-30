@@ -1,7 +1,7 @@
 week: 16
 phase: 3
-title: Records, Sealed Classes and Modern Features
-summary: "Modern Java: records, sealed hierarchies, pattern matching with switch and record patterns, text blocks, and try-with-resources."
+title: Records, Sealed Classes, Modern Features and File I/O
+summary: "Modern Java: records, sealed hierarchies, pattern matching with switch and record patterns, text blocks, try-with-resources, reading and writing files with `java.io` and `Files`, and the everyday java.util classes (`Scanner`, `Random`, `java.time`)."
 chapters: ["Ch 17 Switch Expressions, Records & Recent Features", "Ch 13 I/O & try-with-resources", "Ch 21 java.util Part 2"]
 concepts:
   - id: records
@@ -39,7 +39,56 @@ concepts:
     resources:
       - { title: "Try-with-resources in Java", url: "https://www.geeksforgeeks.org/try-with-resources-feature-in-java/" }
       - { title: "The try-with-resources statement (Oracle)", url: "https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html" }
+  - id: java-io-streams
+    title: "File handling with `java.io`"
+    summary: "`java.io` moves data through streams: byte streams (`InputStream`/`OutputStream`) for binary data and character streams (`Reader`/`Writer`) for text. Wrap them in `BufferedReader`/`BufferedWriter` so you aren't hitting the disk one character at a time, and always give an explicit charset (`StandardCharsets.UTF_8`). `File` represents a path and can check `exists()`, list a directory, or delete. Open every stream in try-with-resources, and handle `IOException`, which is checked."
+    resources:
+      - { title: "File handling in Java", url: "https://www.geeksforgeeks.org/file-handling-in-java/" }
+      - { title: "BufferedReader class in Java", url: "https://www.geeksforgeeks.org/java-io-bufferedreader-class-java/" }
+      - { title: "Basic I/O (Oracle tutorial)", url: "https://docs.oracle.com/javase/tutorial/essential/io/index.html" }
+  - id: nio-files
+    title: "`Path` and `Files` (NIO.2)"
+    summary: "The modern API: `Path.of(\"data\", \"in.txt\")` builds a path and `Files` does the work. `Files.readString`/`writeString` handle small files in one call; `Files.lines(path)` gives a lazy `Stream<String>` for big ones (close it with try-with-resources); `Files.newBufferedReader`/`newBufferedWriter` give you buffered streams. `Files.exists`, `createDirectories`, `copy`, `move`, `delete` and `walk` cover the file-system jobs. Reach for this first; use `java.io` mainly for interop with older APIs."
+    resources:
+      - { title: "Different ways of reading a text file in Java", url: "https://www.geeksforgeeks.org/different-ways-reading-text-file-java/" }
+      - { title: "Java I/O: files and directories (dev.java)", url: "https://dev.java/learn/java-io/" }
+  - id: java-util-part-2
+    title: "`Scanner`, `Random`, `BitSet` and `java.time`"
+    summary: "The java.util odds and ends you'll keep using. `Scanner` reads tokens and lines from `System.in` or a file; it's fine for small input but slow on big input, where `BufferedReader` wins. `Random` (or `ThreadLocalRandom` in threaded code) with a fixed seed gives repeatable test data. `BitSet` is a growable array of bits for flags and sieves. For dates, use `java.time` (`LocalDate`, `LocalDateTime`, `Instant`, `Duration`, `ZonedDateTime`): its types are immutable and thread-safe, unlike the old `Date` and `Calendar`."
+    resources:
+      - { title: "Scanner class in Java", url: "https://www.geeksforgeeks.org/scanner-class-in-java/" }
+      - { title: "Random class in Java", url: "https://www.geeksforgeeks.org/java-util-random-class-java/" }
+      - { title: "BitSet class in Java", url: "https://www.geeksforgeeks.org/bitset-class-java-set-1/" }
+      - { title: "New date-time API in Java 8", url: "https://www.geeksforgeeks.org/new-date-time-api-java8/" }
+      - { title: "The Date Time API (dev.java)", url: "https://dev.java/learn/date-time/" }
 exercises:
+  - id: w16-word-stats
+    title: Word statistics from a file, then a report back to disk
+    level: medium
+    prompt: |
+      Write `WordStats` that takes an input file and an output file as command-line arguments.
+      1. Read the input **line by line** with `Files.newBufferedReader(path, StandardCharsets.UTF_8)` in try-with-resources. Count lines, words and characters, and how often each word appears (lowercase; split on `\\W+`).
+      2. Write a report with `Files.newBufferedWriter`: the three totals, then the 10 most frequent words, one per line as `word: count`.
+      3. Do the reading again with `Files.lines(path)` and a stream pipeline, and check that both versions give the same counts.
+      4. Handle the failures properly: a missing input file prints `No such file: <path>` and exits with status 1, and the output directory is created if it doesn't exist.
+      5. Copy the input to `backup/<name>.bak` with `Files.copy`, replacing any existing backup.
+    example: |
+      $ java WordStats.java notes.txt out/report.txt
+      $ cat out/report.txt
+      lines: 120
+      words: 1834
+      chars: 10412
+      the: 97
+      java: 41
+      ...
+    hints:
+      - "Catch `NoSuchFileException` (a subclass of `IOException`) for the missing-file case."
+      - "`Files.createDirectories(out.getParent())` does nothing if the folder is already there."
+      - "`Files.copy(src, dst, StandardCopyOption.REPLACE_EXISTING)`."
+      - "For the top 10, sort the map's entries with `Map.Entry.comparingByValue().reversed()`. You learned `Comparator` in Week 6 and maps in Week 14."
+    resources:
+      - { title: "File handling in Java", url: "https://www.geeksforgeeks.org/file-handling-in-java/" }
+      - { title: "Different ways of reading a text file in Java", url: "https://www.geeksforgeeks.org/different-ways-reading-text-file-java/" }
   - id: w16-expr-tree
     title: "Model an expression tree with `sealed interface Expr permits Num, Add, Mul` and evaluate it with a pattern-matching switch"
     level: medium
@@ -65,3 +114,87 @@ exercises:
       - "`case Mul(Num(var v), Expr r) when v == 1 -> simplify(r);`"
       - "Simplify the children first, then match on the simplified node."
       - "Because the interface is sealed, adding `Sub` turns every switch that doesn't handle it into a compile error. That's the point."
+problems:
+  - { id: simplify-path, title: "Simplify Path (what Path.normalize does)", level: medium, leetcode: "https://leetcode.com/problems/simplify-path/" }
+  - { id: find-duplicate-file-in-system, title: "Find Duplicate File in System (records + grouping)", level: medium, leetcode: "https://leetcode.com/problems/find-duplicate-file-in-system/" }
+quiz:
+  - id: q16-record
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      record Point(int x, int y) {}
+
+      var a = new Point(1, 2);
+      var b = new Point(1, 2);
+      System.out.println((a == b) + " " + a.equals(b) + " " + a);
+    options:
+      - "false true (1, 2)"
+      - "true true Point[x=1, y=2]"
+      - "false true Point[x=1, y=2]"
+      - "false false Point@1b6d3586"
+    answer: 2
+    explain: "Records generate `equals`, `hashCode` and `toString` from their components. `==` still compares references, and these are two separate objects."
+  - id: q16-sealed
+    kind: mcq
+    prompt: "What does `sealed interface Shape permits Circle, Square` give you when you `switch` over a `Shape`?"
+    options:
+      - "The compiler knows every subtype, so a switch that covers `Circle` and `Square` needs no `default`, and adding a new subtype causes compile errors wherever a case is missing"
+      - "Shapes become immutable"
+      - "Faster method calls"
+      - "Nothing; `sealed` only affects serialization"
+    answer: 0
+    explain: "This exhaustiveness check is the main reason to seal a hierarchy: the compiler finds every switch you need to update."
+  - id: q16-pattern-switch
+    kind: output
+    prompt: "What does this print?"
+    code: |2
+      Object o = 42;
+      String s = switch (o) {
+          case Integer i when i > 40 -> "big int";
+          case Integer i -> "int";
+          case String str -> "string";
+          default -> "other";
+      };
+      System.out.println(s);
+    options:
+      - "int"
+      - "other"
+      - "It doesn't compile"
+      - "big int"
+    answer: 3
+    explain: "Cases are tried in order. The guarded `case Integer i when i > 40` matches 42 first. (Putting the unguarded `case Integer i` first would be a compile error, because it would dominate the guarded case.)"
+  - id: q16-leak
+    kind: bug
+    prompt: "What's the problem with this file-reading code?"
+    code: |2
+      BufferedReader r = new BufferedReader(new FileReader("data.txt"));
+      String line = r.readLine();
+      process(line);
+      r.close();
+    options:
+      - "Nothing is wrong"
+      - "If `process` throws, `close()` never runs and the file stays open; use try-with-resources"
+      - "`BufferedReader` can't wrap a `FileReader`"
+      - "`readLine` can't be called before `close`"
+    answer: 1
+    explain: "`try (var r = Files.newBufferedReader(Path.of(\"data.txt\"))) { ... }` closes the reader however the block exits, and also makes the charset explicit (UTF-8 by default)."
+  - id: q16-big-file
+    kind: mcq
+    prompt: "What's the best way to process a 5 GB log file line by line?"
+    options:
+      - "`Files.readAllLines(path)`"
+      - "Copy it into a `byte[]` first"
+      - "`try (Stream<String> lines = Files.lines(path)) { ... }`"
+      - "Read it into one `String` with `Files.readString(path)` and split it"
+    answer: 2
+    explain: "`Files.lines` reads lazily, so only a little of the file is in memory at a time. `readAllLines` and `readString` load the whole file into memory and will likely throw `OutOfMemoryError`."
+  - id: q16-java-time
+    kind: mcq
+    prompt: "Which type fits \"the meeting is on 2026-03-14 at 10:00 in Mumbai, and people join from other time zones\"?"
+    options:
+      - "`ZonedDateTime`"
+      - "`Duration`"
+      - "`LocalDate`"
+      - "`LocalDateTime`"
+    answer: 0
+    explain: "`LocalDateTime` has no time zone, so it can't be converted to other people's local times. `ZonedDateTime` (or an `Instant` plus a zone) can."

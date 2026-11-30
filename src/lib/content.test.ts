@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phases, validateContent, weeks } from './content';
+import { balanceWarnings, phases, validateContent, weeks } from './content';
 
 describe('content', () => {
   it('loads all phases and weeks', () => {
@@ -9,5 +9,9 @@ describe('content', () => {
 
   it('is valid', () => {
     expect(validateContent()).toEqual([]);
+  });
+
+  it('keeps weeks balanced', () => {
+    expect(balanceWarnings()).toEqual([]);
   });
 });

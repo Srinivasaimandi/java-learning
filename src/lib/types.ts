@@ -36,6 +36,24 @@ export interface Problem {
   leetcode?: string;
 }
 
+export type QuizKind = 'output' | 'mcq' | 'bug';
+
+export interface QuizQuestion {
+  id: string;
+  /** output: predict what it prints; mcq: a concept question; bug: spot what's wrong. */
+  kind: QuizKind;
+  /** Inline Markdown. */
+  prompt: string;
+  /** Optional Java snippet shown under the prompt. */
+  code?: string;
+  /** Inline Markdown, 2–5 choices. */
+  options: string[];
+  /** Index into `options`. */
+  answer: number;
+  /** Inline Markdown shown after answering. */
+  explain: string;
+}
+
 export interface Week {
   week: number;
   phase: number;
@@ -46,6 +64,9 @@ export interface Week {
   concepts: Concept[];
   exercises?: Exercise[];
   problems?: Problem[];
+  /** Why this week has no judge problems. Required when `problems` is empty, and shown to learners. */
+  noProblems?: string;
+  quiz?: QuizQuestion[];
 }
 
 export interface Checkpoint {

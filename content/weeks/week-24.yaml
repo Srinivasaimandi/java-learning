@@ -44,6 +44,24 @@ exercises:
     hints:
       - "Return a sentinel like `Integer.MAX_VALUE` for 'impossible', and don't add 1 to it, or it overflows."
       - "Plain recursion will never finish for 10,000. That's the point."
+  - id: w24-reconstruct-answer
+    title: Reconstruct the answer, not just the number
+    level: medium
+    prompt: |
+      Interviewers often follow "what's the length?" with "now show me the actual answer". Using a filled DP table:
+      1. **LCS:** return the longest common subsequence string itself by walking back from `dp[m][n]`.
+      2. **Coin change:** return the list of coins used for the minimum count, not just the count.
+      3. **0/1 knapsack:** return which items were taken.
+      4. Write `printTable(int[][] dp, String rowLabels, String colLabels)` and print the LCS table for `"ABCBDAB"` and `"BDCABA"`. Trace your walk-back path on it by hand.
+    example: |
+      lcs("ABCBDAB", "BDCABA")        -> "BCBA"   (length 4; "BDAB" is also correct, depending on tie-breaks)
+      coins([1, 5, 6, 9], amount 11)  -> [5, 6]   (2 coins; greedy would pick 9 + 1 + 1)
+    hints:
+      - "LCS walk-back: if the characters match, take it and move diagonally; otherwise move toward the larger neighbour."
+      - "For coin change, store which coin gave the best value at each amount, then follow those choices back from `amount` to 0."
+      - "If `dp[i][w] != dp[i - 1][w]`, item `i` was taken."
+    resources:
+      - { title: "Longest common subsequence", url: "https://www.geeksforgeeks.org/longest-common-subsequence-dp-4/" }
 problems:
   - { id: climbing-stairs, title: Climbing Stairs, level: easy, leetcode: "https://leetcode.com/problems/climbing-stairs/", gfg: "https://www.geeksforgeeks.org/count-ways-reach-nth-stair/" }
   - { id: house-robber, title: House Robber, level: medium, leetcode: "https://leetcode.com/problems/house-robber/", gfg: "https://www.geeksforgeeks.org/find-maximum-possible-stolen-value-houses/" }
@@ -59,3 +77,66 @@ problems:
   - { id: burst-balloons, title: Burst Balloons (interval DP), level: hard, stretch: true, leetcode: "https://leetcode.com/problems/burst-balloons/" }
   - { id: tsp-bitmask, title: TSP on small inputs (bitmask DP), level: hard, stretch: true, gfg: "https://www.geeksforgeeks.org/travelling-salesman-problem-using-dynamic-programming/" }
   - { id: dp-on-trees, title: DP on trees, level: medium, stretch: true, leetcode: "https://leetcode.com/problems/house-robber-iii/", gfg: "https://www.geeksforgeeks.org/dynamic-programming-trees-set-1/" }
+quiz:
+  - id: q24-dp-fit
+    kind: mcq
+    prompt: "Which two properties make a problem a good fit for dynamic programming?"
+    options:
+      - "Overlapping subproblems and optimal substructure"
+      - "A greedy choice and a small input"
+      - "Sorted input and unique values"
+      - "Recursion and a hash map"
+    answer: 0
+    explain: "Overlapping subproblems means caching saves repeated work. Optimal substructure means the best answer can be built from the best answers to subproblems."
+  - id: q24-stairs
+    kind: output
+    prompt: "You can climb 1 or 2 steps at a time. In how many ways can you climb 5 steps?"
+    code: |2
+      int ways(int n) {
+          if (n <= 2) return n;
+          return ways(n - 1) + ways(n - 2);
+      }
+      System.out.println(ways(5));
+    options:
+      - "13"
+      - "8"
+      - "10"
+      - "5"
+    answer: 1
+    explain: "ways(n) = ways(n − 1) + ways(n − 2), with ways(1) = 1 and ways(2) = 2. That gives 1, 2, 3, 5, 8."
+  - id: q24-space
+    kind: mcq
+    prompt: "`dp[i]` depends only on `dp[i - 1]` and `dp[i - 2]`. How little extra space do you need?"
+    options:
+      - "O(log n)"
+      - "O(n)"
+      - "O(1): keep two variables"
+      - "O(n²)"
+    answer: 2
+    explain: "Keep only the last two values and roll them forward. This is the last of the four stages: recursion, memoization, tabulation, then space optimisation."
+  - id: q24-knapsack-direction
+    kind: bug
+    prompt: "This was meant to be the 1-D 0/1 knapsack. What's wrong?"
+    code: |2
+      for (int[] item : items) {               // {weight, value}
+          for (int w = item[0]; w <= cap; w++) {
+              dp[w] = Math.max(dp[w], dp[w - item[0]] + item[1]);
+          }
+      }
+    options:
+      - "`dp` must be two-dimensional"
+      - "Nothing; it's correct"
+      - "`Math.max` should be `Math.min`"
+      - "Looping `w` upward lets an item be reused after it has already been counted, which solves the *unbounded* knapsack; for 0/1, loop `w` from `cap` down to the item's weight"
+    answer: 3
+    explain: "Going downward means `dp[w - weight]` still holds the value from before this item was considered, so each item is used at most once."
+  - id: q24-coin-state
+    kind: mcq
+    prompt: "For the minimum-coins problem, which state and transition are right?"
+    options:
+      - "`dp[i][j]` = whether coin `i` divides `j`"
+      - "`dp[a]` = the largest coin below `a`"
+      - "`dp[a]` = the fewest coins that make amount `a`; `dp[a] = 1 + min(dp[a - c])` over every coin `c ≤ a`"
+      - "`dp[a]` = the number of coin types needed; `dp[a] = dp[a - 1] + 1`"
+    answer: 2
+    explain: "Start with `dp[0] = 0` and every other entry at infinity. If `dp[amount]` is still infinity at the end, the amount can't be made."

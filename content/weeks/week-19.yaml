@@ -63,3 +63,60 @@ problems:
   - { id: number-of-provinces, title: Number of Provinces, level: medium, leetcode: "https://leetcode.com/problems/number-of-provinces/", gfg: "https://www.geeksforgeeks.org/connected-components-in-an-undirected-graph/" }
   - { id: redundant-connection, title: Redundant Connection, level: medium, leetcode: "https://leetcode.com/problems/redundant-connection/" }
   - { id: range-sum-mutable, title: Range Sum Query (Mutable), level: medium, leetcode: "https://leetcode.com/problems/range-sum-query-mutable/", gfg: "https://www.geeksforgeeks.org/segment-tree-sum-of-given-range/" }
+quiz:
+  - id: q19-trie-prefix
+    kind: mcq
+    prompt: "A trie holds n words. How long does it take to check whether any word starts with a prefix of length m?"
+    options:
+      - "O(m)"
+      - "O(n · m)"
+      - "O(n)"
+      - "O(log n)"
+    answer: 0
+    explain: "You follow one child link per character of the prefix. The number of words stored doesn't matter."
+  - id: q19-dsu-cost
+    kind: mcq
+    prompt: "With path compression and union by rank, how much does a union-find `find` cost?"
+    options:
+      - "Almost O(1) amortized: the inverse Ackermann function, which is at most 4 for any real input"
+      - "O(log n) exactly"
+      - "O(n)"
+      - "O(1) worst case"
+    answer: 0
+    explain: "Each optimisation alone gives O(log n). Together they make the amortized cost grow so slowly that it's effectively constant."
+  - id: q19-union-bug
+    kind: bug
+    prompt: "What's wrong with this `union`?"
+    code: |2
+      void union(int a, int b) {
+          parent[a] = b;
+      }
+    options:
+      - "It should return a `boolean`"
+      - "It relinks `a` itself instead of `a`'s root, so the rest of `a`'s set isn't joined with `b`'s; use `parent[find(a)] = find(b)`"
+      - "`parent` must be a `Map`"
+      - "Nothing"
+    answer: 1
+    explain: "Sets are represented by their roots. Moving a non-root node only moves that node's subtree, and its old root and the other members stay behind in a separate set."
+  - id: q19-range-updates
+    kind: mcq
+    prompt: "You need fast range-sum queries **and** fast point updates. Which structure fits?"
+    options:
+      - "A prefix-sum array"
+      - "A sorted array with binary search"
+      - "A segment tree or a Fenwick (binary indexed) tree"
+      - "A hash map"
+    answer: 2
+    explain: "With prefix sums, a query is O(1) but an update is O(n). Segment and Fenwick trees do both in O(log n)."
+  - id: q19-lowbit
+    kind: output
+    prompt: "What does this print? (Fenwick trees use this expression.)"
+    code: |2
+      System.out.println(12 & -12);
+    options:
+      - "12"
+      - "4"
+      - "-12"
+      - "8"
+    answer: 1
+    explain: "In two's complement, `x & -x` keeps only the lowest set bit. 12 is `1100` in binary, so the result is `100`, which is 4."

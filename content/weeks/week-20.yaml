@@ -55,6 +55,27 @@ exercises:
     hints:
       - "Grid problems don't need this class: treat `(r, c)` as a node and generate the neighbours with `int[][] DIRS = {{1,0},{-1,0},{0,1},{0,-1}}`."
       - "Iterative DFS with a stack visits neighbours in reverse order. Push them reversed if you need to match the recursive order."
+  - id: w20-grid-graphs
+    title: A grid as an implicit graph
+    level: medium
+    prompt: |
+      Many graph problems never give you a graph. The grid *is* the graph: each open cell is a vertex, joined to its four neighbours. For a `char[][]` with `#` walls and `.` open cells:
+      1. `shortestPath(grid, start, end)`: the shortest path length using BFS, or -1 if unreachable.
+      2. Rebuild and print the actual path using a `parent` array filled during BFS.
+      3. `countRegions(grid)`: the number of separate open regions, once with DFS and once with your `Graph` class's BFS.
+      Don't build an adjacency list. Compute neighbours on the fly with direction arrays.
+    example: |
+      . . . #
+      # # . #
+      . . . .
+      shortestPath((0,0), (2,0)) -> 6
+      path: (0,0) (0,1) (0,2) (1,2) (2,2) (2,1) (2,0)
+    hints:
+      - "`int[] dr = {-1, 1, 0, 0}, dc = {0, 0, -1, 1};` gives the four moves."
+      - "Encode a cell as `r * cols + c` so `visited`, `dist` and `parent` can be plain `int[]` arrays."
+      - "Mark cells visited when you **enqueue** them, not when you dequeue, or cells get added twice."
+    resources:
+      - { title: "Level order tree traversal (the same queue pattern)", url: "https://www.geeksforgeeks.org/level-order-tree-traversal/" }
 problems:
   - { id: number-of-islands, title: Number of Islands, level: medium, leetcode: "https://leetcode.com/problems/number-of-islands/", gfg: "https://www.geeksforgeeks.org/find-the-number-of-islands-using-dfs/" }
   - { id: clone-graph, title: Clone Graph, level: medium, leetcode: "https://leetcode.com/problems/clone-graph/", gfg: "https://www.geeksforgeeks.org/clone-an-undirected-graph/" }
@@ -62,3 +83,62 @@ problems:
   - { id: rotting-oranges, title: Rotting Oranges, level: medium, leetcode: "https://leetcode.com/problems/rotting-oranges/", gfg: "https://www.geeksforgeeks.org/minimum-time-required-so-that-all-oranges-become-rotten/" }
   - { id: pacific-atlantic, title: Pacific Atlantic Water Flow, level: medium, leetcode: "https://leetcode.com/problems/pacific-atlantic-water-flow/" }
   - { id: word-ladder, title: Word Ladder, level: hard, leetcode: "https://leetcode.com/problems/word-ladder/", gfg: "https://www.geeksforgeeks.org/word-ladder-length-of-shortest-chain-to-reach-a-target-word/" }
+quiz:
+  - id: q20-unweighted-shortest
+    kind: mcq
+    prompt: "Which algorithm finds the shortest path (fewest edges) in an **unweighted** graph?"
+    options:
+      - "Dijkstra is required"
+      - "DFS"
+      - "Topological sort"
+      - "BFS"
+    answer: 3
+    explain: "BFS explores in layers of increasing distance, so the first time it reaches a vertex is by a shortest path. DFS gives no such guarantee."
+  - id: q20-representation
+    kind: mcq
+    prompt: "How much space do an adjacency list and an adjacency matrix use for a graph with V vertices and E edges?"
+    options:
+      - "List O(V + E), matrix O(V²)"
+      - "Both O(V²)"
+      - "Both O(V + E)"
+      - "List O(E²), matrix O(V)"
+    answer: 0
+    explain: "Most real graphs are sparse (E is much smaller than V²), so adjacency lists are the default. A matrix gives an O(1) \"is there an edge?\" check."
+  - id: q20-kahn-cycle
+    kind: mcq
+    prompt: "Kahn's topological sort finishes having output fewer than V vertices. What does that tell you?"
+    options:
+      - "The queue was too small"
+      - "The graph has a cycle"
+      - "The graph is disconnected"
+      - "The graph is bipartite"
+    answer: 1
+    explain: "Vertices on a cycle never reach in-degree 0, so they're never added to the queue. In course scheduling, that means the courses can't all be finished."
+  - id: q20-visit-on-dequeue
+    kind: bug
+    prompt: "This BFS gives the right answer but can be very slow on dense graphs. Why?"
+    code: |2
+      queue.add(start);
+      while (!queue.isEmpty()) {
+          int u = queue.poll();
+          visited[u] = true;
+          for (int v : adj.get(u))
+              if (!visited[v]) queue.add(v);
+      }
+    options:
+      - "BFS should use a stack"
+      - "It marks vertices visited when they're dequeued, so the same vertex can be added to the queue many times; mark them when you enqueue"
+      - "`poll` is O(n)"
+      - "`adj.get(u)` is slow"
+    answer: 1
+    explain: "Mark `visited[v] = true` at the moment you add `v` to the queue. Then each vertex is enqueued at most once, and BFS is O(V + E)."
+  - id: q20-bipartite
+    kind: mcq
+    prompt: "A graph is bipartite exactly when…"
+    options:
+      - "it has no odd-length cycle"
+      - "it has no cycles"
+      - "it's connected"
+      - "every vertex has an even degree"
+    answer: 0
+    explain: "Two-colour it with BFS. If an edge ever joins two vertices of the same colour, you've found an odd cycle."

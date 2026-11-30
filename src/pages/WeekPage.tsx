@@ -1,10 +1,13 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getPhase, getWeek } from '../lib/content';
 import type { Exercise, Problem } from '../lib/types';
 import { Inline } from '../components/Inline';
 import { Markdown } from '../components/Markdown';
 import { ProgressBar } from '../components/ProgressBar';
 import { ResourceLink, byPriority } from '../components/ResourceLink';
+import { ConceptCard } from '../components/ConceptCard';
+import { Quiz } from '../components/Quiz';
 import { useStats, weekKey } from '../lib/useStats';
 import { NotFound } from './NotFound';
 
@@ -60,7 +63,7 @@ function ProblemRow({ p }: { p: Problem }) {
   const key = `prob:${p.id}`;
   const done = isDone(key);
   return (
-    <div className={`prob${done ? ' done' : ''}`}>
+    <div className={`prob${done ? ' done' : ''}`} id={p.id}>
       <input type="checkbox" className="check" checked={done} onChange={() => toggle(key)}
         aria-label={`Mark "${p.title}" solved`} />
       <span className="prob-title"><Inline text={p.title} /></span>
@@ -77,7 +80,25 @@ function ProblemRow({ p }: { p: Problem }) {
 export function WeekPage() {
   const n = Number(useParams().n);
   const week = getWeek(n);
-  const { isDone, toggle, weekItems } = useStats();
+  const { isDone, toggle, weekItems, weekRead, weekQuiz } = useStats();
+  const focus = useSearchParams()[0].get('focus');
+
+  // Search results link to `?focus=<id>`: scroll to that item, open it and flash it.
+  // Deferred so it runs after Layout's scroll-to-top on navigation.
+  useEffect(() => {
+    if (!focus) return;
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(focus);
+      if (!el) return;
+      el.querySelector('details')?.setAttribute('open', '');
+      el.scrollIntoView({ block: 'start' });
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [n, focus]);
+
   if (!week) return <NotFound />;
   const phase = getPhase(week.phase)!;
   const done = isDone(weekKey(week));
@@ -86,6 +107,9 @@ export function WeekPage() {
   const implement = exercises.filter((e) => e.kind === 'implement');
   const drills = exercises.filter((e) => e.kind !== 'implement');
   const problems = week.problems ?? [];
+  const quiz = week.quiz ?? [];
+  const read = weekRead(week);
+  const quizScore = weekQuiz(week);
   const prev = getWeek(n - 1);
   const next = getWeek(n + 1);
 
@@ -94,7 +118,8 @@ export function WeekPage() {
     ['concepts', 'Concepts'],
     implement.length > 0 && ['implement', 'Implement'],
     drills.length > 0 && ['exercises', 'Exercises'],
-    problems.length > 0 && ['problems', 'Problems'],
+    (problems.length > 0 || week.noProblems) && ['problems', 'Problems'],
+    quiz.length > 0 && ['quiz', 'Quiz'],
   ].filter(Boolean) as [string, string][];
 
   return (
@@ -107,9 +132,10 @@ export function WeekPage() {
       <p className="lead"><Inline text={week.summary} /></p>
 
       <div className="meta">
-        <span><b>{week.concepts.length}</b> {plural(week.concepts.length, 'concept')}</span>
+        <span><b>{read.done}</b>/{read.total} {plural(read.total, 'concept')} read</span>
         {exercises.length > 0 && <span><b>{exercises.length}</b> {plural(exercises.length, 'exercise')}</span>}
         {problems.length > 0 && <span><b>{problems.length}</b> {plural(problems.length, 'problem')}</span>}
+        {quiz.length > 0 && <span>quiz <b>{quizScore.done}</b>/{quizScore.total}</span>}
         {items.total > 0 && <div style={{ flex: '1 1 200px' }}><ProgressBar {...items} label="Tasks done this week" /></div>}
       </div>
 
@@ -133,17 +159,9 @@ export function WeekPage() {
 
       <section id="concepts">
         <h2>Concepts</h2>
-        <p className="section-sub">What to understand this week, with the best articles to learn it from. GeeksforGeeks first, then official docs.</p>
+        <p className="section-sub">What to understand this week, with the best articles to learn it from. GeeksforGeeks first, then official docs. Tick each one off once you've read it, and keep notes as you go.</p>
         <div className="concepts">
-          {week.concepts.map((c) => (
-            <article className="concept" id={c.id} key={c.id}>
-              <h3><Inline text={c.title} /></h3>
-              <p><Inline text={c.summary} /></p>
-              <ul className="res-list">
-                {byPriority(c.resources).map((r) => <li key={r.url}><ResourceLink r={r} /></li>)}
-              </ul>
-            </article>
-          ))}
+          {week.concepts.map((c) => <ConceptCard key={c.id} c={c} />)}
         </div>
       </section>
 
@@ -168,6 +186,22 @@ export function WeekPage() {
           <h2>Problems</h2>
           <p className="section-sub">Solve on GeeksforGeeks or LeetCode. Both run your Java code against hidden tests.</p>
           <div className="problems">{problems.map((p) => <ProblemRow key={p.id} p={p} />)}</div>
+        </section>
+      )}
+
+      {problems.length === 0 && week.noProblems && (
+        <section id="problems">
+          <h2>Problems</h2>
+          <div className="callout"><span className="callout-icon">i</span><span className="callout-title">No judge problems this week</span>
+            <div className="callout-body"><p><Inline text={week.noProblems} /></p></div></div>
+        </section>
+      )}
+
+      {quiz.length > 0 && (
+        <section id="quiz">
+          <h2>Quiz</h2>
+          <p className="section-sub">Check yourself before moving on. Each question counts your first answer; retake the quiz any time.</p>
+          <Quiz week={week} />
         </section>
       )}
 
